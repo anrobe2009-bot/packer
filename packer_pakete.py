@@ -1046,8 +1046,43 @@ except Exception:
     pass
 
 _ziel = os.path.join(_hier, "{einstieg}")
+
+# Liegt der Einstieg in einem Unterordner (z.B. core/fenster.py), steht
+# dieser Unterordner nicht im Suchpfad. Der relative Import scheitert,
+# weil runpy die Datei als __main__ ausfuehrt und kein Paket kennt; der
+# einfache Import scheitert, weil der Ordner schlicht fehlt. Deshalb
+# werden beide Ordner - der des Einstiegs und der Installationsordner -
+# ausdruecklich angemeldet.
+_einstieg_ordner = os.path.dirname(_ziel)
+if _einstieg_ordner and _einstieg_ordner not in sys.path:
+    sys.path.insert(0, _einstieg_ordner)
+if _hier not in sys.path:
+    sys.path.insert(0, _hier)
+
 sys.argv = [_ziel] + sys.argv[1:]
-runpy.run_path(_ziel, run_name="__main__")
+
+try:
+    runpy.run_path(_ziel, run_name="__main__")
+except Exception:
+    import traceback
+    _fehlertext = traceback.format_exc()
+    _logpfad = os.path.join(_hier, "start_fehler.log")
+    try:
+        with open(_logpfad, "w", encoding="utf-8") as _f:
+            _f.write(_fehlertext)
+    except OSError:
+        pass
+    _meldung = ("{name} konnte nicht gestartet werden.\\n\\n"
+                "Fehlerbericht: " + _logpfad + "\\n\\n" + _fehlertext)
+    try:
+        import tkinter as tk
+        from tkinter import messagebox
+        _root = tk.Tk()
+        _root.withdraw()
+        messagebox.showerror("{name} - Start fehlgeschlagen", _meldung)
+        _root.destroy()
+    except Exception:
+        print(_meldung)
 '''
 
 
