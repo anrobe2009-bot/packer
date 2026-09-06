@@ -1625,6 +1625,26 @@ def _exe_grund(pfad, projektordner):
     return ""
 
 
+def _ist_versionsverwaltung(pfad):
+    """
+    Ist dieser Ordner eine Versionsverwaltung?
+
+    Gemessen am Inhalt, nicht am Namen. .git stand in SKIP_DIRS, aber
+    eine Namensliste trifft genau einen Namen: Am 05.09.2026 wanderte
+    .git_alt in das Paket von CWB - dieselbe Historie unter anderem
+    Namen, darin 51 Auftragsprotokolle, die nicht veroeffentlicht
+    werden sollten.
+
+    Ein Git-Verzeichnis traegt immer die Datei HEAD und den Ordner
+    objects. Beides zusammen kommt sonst nirgends vor.
+    """
+    try:
+        return (os.path.isfile(os.path.join(pfad, "HEAD"))
+                and os.path.isdir(os.path.join(pfad, "objects")))
+    except OSError:
+        return False
+
+
 def _project_files(folder, mit_grund=False):
     """Alle Dateien des Projekts, die ins Paket gehoeren.
 
@@ -1640,9 +1660,14 @@ def _project_files(folder, mit_grund=False):
         betrieb = [d for d in dirs if d.lower() in BETRIEB_DIRS]
         for d in betrieb:
             weg.append((d + "\\", "Betriebsordner, entsteht neu"))
+        vcs = [d for d in dirs
+               if _ist_versionsverwaltung(os.path.join(root_, d))]
+        for d in vcs:
+            weg.append((d + "\\", "Versionsverwaltung, am Inhalt erkannt"))
         dirs[:] = [d for d in dirs
                    if d.lower() not in SKIP_DIRS
-                   and d.lower() not in BETRIEB_DIRS]
+                   and d.lower() not in BETRIEB_DIRS
+                   and d not in vcs]
         for fn in files:
             grund = _geheim_grund(fn)
             if not grund:
@@ -1687,9 +1712,34 @@ def _py_files(folder):
         return []
 
 
+def _einstieg_liste(folder):
+    """
+    Kandidaten fuer die Startdatei im Projektmodus.
+
+    Normalfall ist die oberste Ebene - eine kurze Liste, die sich
+    schnell durchlaufen laesst. Erst wenn dort keine einzige
+    Python-Datei liegt, wird in den Unterordnern weitergesucht,
+    statt den Bau mit einer Fehlermeldung abzuweisen.
+
+    Zurueck kommen relative Pfade mit Schraegstrich. Ein Backslash
+    waere hier gefaehrlich: packer_pakete.STARTER setzt den Einstieg
+    in einen Python-String ein, wo \\r als Wagenruecklauf gelesen
+    wuerde.
+    """
+    oben = _py_files(folder)
+    if oben:
+        return oben
+    tief = []
+    for voll in _alle_py_files(folder):
+        rel = os.path.relpath(voll, folder).replace("\\", "/")
+        if "/" in rel:
+            tief.append(rel)
+    return sorted(tief, key=lambda r: (r.count("/"), r.lower()))
+
+
 def _guess_entry(folder):
     """Startdatei raten: bevorzugt eine Datei mit __main__-Block."""
-    cands = _py_files(folder)
+    cands = _einstieg_liste(folder)
     if not cands:
         return ""
     liked = ("main.py", "app.py", "start.py",
@@ -1706,7 +1756,7 @@ def _guess_entry(folder):
                 score += 4
         except Exception:
             pass
-        if fn.lower() in liked:
+        if os.path.basename(fn).lower() in liked:
             score += 6
         scored.append((score, fn))
     scored.sort(key=lambda t: (-t[0], t[1]))
@@ -2895,7 +2945,7 @@ class KIPackager:
             if not p:
                 return
             self.folder_var.set(p)
-            files = _py_files(p)
+            files = _einstieg_liste(p)
             if not files:
                 messagebox.showerror("Fehler",
                                      "In diesem Ordner liegt keine Python-Datei.")
@@ -3025,7 +3075,7 @@ class KIPackager:
         self._ziel_basis = self.ziel_var.get().strip() or ZIEL_ORDNER
         if mode == "projekt":
             folder = self.folder_var.get().strip()
-            entry = self.entry_var.get().strip()
+            entry = self.entry_var.get().strip().replace("\\", "/")
             if not folder or not os.path.isdir(folder):
                 messagebox.showerror("Fehler", "Kein gueltiger Projektordner.")
                 return
@@ -3103,11 +3153,33 @@ class KIPackager:
                     self._log(f"   {datei}   ({grund})")
                 if len(set(weg)) > 25:
                     self._log(f"   ... und {len(set(weg)) - 25} weitere")
+            uebersprungen = 0
             for src in files:
                 rel = os.path.relpath(src, folder)
                 tgt = os.path.join(dest, rel)
                 os.makedirs(os.path.dirname(tgt), exist_ok=True)
-                shutil.copy2(src, tgt)
+                try:
+                    shutil.copy2(src, tgt)
+                except PermissionError:
+                    # copy2 uebernimmt die Rechte der Quelle. Ein
+                    # schreibgeschuetztes Ziel aus einem frueheren Lauf
+                    # laesst sich danach nicht ueberschreiben. Erst das
+                    # Recht am ZIEL raeumen, dann noch einmal.
+                    try:
+                        if os.path.exists(tgt):
+                            os.chmod(tgt, 0o666)
+                        shutil.copy2(src, tgt)
+                    except OSError as fehler:
+                        # Eine einzelne Datei darf den Bau nicht
+                        # beenden - aber sie wird benannt, nicht
+                        # stillschweigend verschluckt.
+                        uebersprungen += 1
+                        self._log("NICHT KOPIERT: " + rel
+                                  + "   (" + str(fehler) + ")")
+            if uebersprungen:
+                self._log("Achtung: " + str(uebersprungen)
+                          + " Datei(en) liessen sich nicht kopieren "
+                            "und fehlen im Paket.")
             self._log(f"{len(files)} Projektdateien kopiert.")
         else:
             shutil.copy2(os.path.join(folder, entry), os.path.join(dest, entry))
@@ -3678,11 +3750,31 @@ class KIPackager:
                 with zipfile.ZipFile(zip_path) as zf:
                     for eintrag in zf.namelist():
                         teile = eintrag.replace("\\", "/").split("/")
-                        if any(t.lower() in BETRIEB_DIRS for t in teile[:-1]):
+                        # BETRIEB_DIRS gilt fuer Roberts eigenen
+                        # Projektkode - Ordner wie data oder cache, in
+                        # die SEIN Programm schreibt. Was innerhalb von
+                        # pakete oder python liegt, ist fremder
+                        # Bibliothekscode; ein gleichnamiger Ordner
+                        # tief darin (etwa logs in opentelemetry) hat
+                        # damit nichts zu tun. Am 06.09.2026 gemessen:
+                        # logs/v1 in opentelemetry enthaelt nur
+                        # generierte .py- und .pyi-Dateien.
+                        eigener_teil = teile[:-1]
+                        for i, t in enumerate(teile[:-1]):
+                            if t.lower() in ("python", "pakete"):
+                                eigener_teil = teile[:i]
+                                break
+                        if any(t.lower() in BETRIEB_DIRS
+                               for t in eigener_teil):
                             schlimm.append(eintrag + "  (Betriebsordner)")
                             continue
-                        if any(t.lower() == "python" or t.lower() == "pakete"
-                               for t in teile[:-1]):
+                        if eigener_teil != teile[:-1]:
+                            # Liegt innerhalb pakete/python - nur noch
+                            # auf Zugangsdaten pruefen, nicht mehr auf
+                            # BETRIEB_DIRS.
+                            grund = _geheim_grund(teile[-1])
+                            if grund == "Zugangsdaten":
+                                schlimm.append(eintrag + "  (" + grund + ")")
                             continue
                         grund = (_geheim_grund(teile[-1])
                                  or _skip_grund(teile[-1]))
