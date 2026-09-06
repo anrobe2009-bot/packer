@@ -4,3 +4,5 @@
 - 2026-09-06 [OFFEN] Regel in `packer.py` (GEHEIM_TEILE-Prüfung, Zeile ~3775) muss Quelltext-Endungen ausnehmen, damit `mcp` gepackt werden kann.
 - 2026-09-06 Fehlerursache genauer eingegrenzt: In `_geheim_grund()` prüft GEHEIM_TEILE Namen von Quelltextdateien genauso wie bei Datendateien, obwohl `_skip_grund()` diese Ausnahme für Quelltext bereits kennt – Lösung entworfen (Inhaltsprüfung per neuem `leser`-Parameter, gemeinsame Fundstellen-Suche `_geheimnis_fundstelle`).
 - 2026-09-06 [OFFEN] Änderung konnte nicht geschrieben werden – Sitzung stand auf "Nur lesen"; Edit an `packer.py` (Zeilen ~1048-1092, 1672, 3386, 3775-3783) muss noch nachgeholt und mit echtem Packlauf geprüft werden.
+- 2026-09-06 Fix-Entwurf für die Endkontrolle steht: `_geheim_grund()` soll bei Quelltext-Endungen (.py u.a.) nicht mehr nach Namen, sondern per neuem `leser`-Parameter nach Inhalt entscheiden, mit gemeinsamer Fundstellen-Suche `_geheimnis_fundstelle()` und angepassten Aufrufstellen (packer.py:1672, 3386, 3775/3779).
+- 2026-09-06 [OFFEN] Weiterhin nur Entwurf – kein Schreibmodus verfügbar, Änderung nicht eingetragen, Packlauf zur Prüfung steht noch aus.
