@@ -2,3 +2,5 @@
 
 - 2026-09-06 Baufehler untersucht, nichts geändert: Die Endkontrolle im fertigen Archiv bricht ab, weil `_geheim_grund()` den Teilstring "_credentials" auch bei Fremdcode wie `mcp/client/auth/extensions/client_credentials.py` als Zugangsdaten wertet, statt Quelltextdateien (.py) davon auszunehmen.
 - 2026-09-06 [OFFEN] Regel in `packer.py` (GEHEIM_TEILE-Prüfung, Zeile ~3775) muss Quelltext-Endungen ausnehmen, damit `mcp` gepackt werden kann.
+- 2026-09-06 Fehlerursache genauer eingegrenzt: In `_geheim_grund()` prüft GEHEIM_TEILE Namen von Quelltextdateien genauso wie bei Datendateien, obwohl `_skip_grund()` diese Ausnahme für Quelltext bereits kennt – Lösung entworfen (Inhaltsprüfung per neuem `leser`-Parameter, gemeinsame Fundstellen-Suche `_geheimnis_fundstelle`).
+- 2026-09-06 [OFFEN] Änderung konnte nicht geschrieben werden – Sitzung stand auf "Nur lesen"; Edit an `packer.py` (Zeilen ~1048-1092, 1672, 3386, 3775-3783) muss noch nachgeholt und mit echtem Packlauf geprüft werden.
