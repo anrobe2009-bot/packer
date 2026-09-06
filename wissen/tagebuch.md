@@ -6,3 +6,5 @@
 - 2026-09-06 [OFFEN] Änderung konnte nicht geschrieben werden – Sitzung stand auf "Nur lesen"; Edit an `packer.py` (Zeilen ~1048-1092, 1672, 3386, 3775-3783) muss noch nachgeholt und mit echtem Packlauf geprüft werden.
 - 2026-09-06 Fix-Entwurf für die Endkontrolle steht: `_geheim_grund()` soll bei Quelltext-Endungen (.py u.a.) nicht mehr nach Namen, sondern per neuem `leser`-Parameter nach Inhalt entscheiden, mit gemeinsamer Fundstellen-Suche `_geheimnis_fundstelle()` und angepassten Aufrufstellen (packer.py:1672, 3386, 3775/3779).
 - 2026-09-06 [OFFEN] Weiterhin nur Entwurf – kein Schreibmodus verfügbar, Änderung nicht eingetragen, Packlauf zur Prüfung steht noch aus.
+- 2026-09-06 Kein neuer Fortschritt: erneut nur der Nur-Lesen-Modus bestätigt, keine weitere Änderung am Entwurf.
+- 2026-09-06 [OFFEN] Fix-Entwurf aus vorheriger Zeile liegt bereit, aber weiterhin nicht eingetragen – Schreibmodus und Packlauf-Prüfung stehen aus.
