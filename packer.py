@@ -728,6 +728,11 @@ GEHEIM_TEILE = ("_config.json", "-config.json", "_settings.json",
                 "_secret", "_token", "_credentials", "_zugangsdaten",
                 "client_secret", "service_account", "apikey", "api_key")
 
+# Gruende, bei denen die Endkontrolle abbricht. Ein Grund kann eine
+# Fundstelle anhaengen (z.B. "Zugangsdaten (Zeile 12: password)") -
+# deshalb startswith statt Gleichheit.
+_ABBRUCH_GRUENDE = ("Zugangsdaten", "Sicherungsdatei", "entsteht im Betrieb")
+
 # Dateiarten, in die hineingeschaut wird. Quelltext wird bewusst
 # ausgelassen - dort steht das Wort "password" voellig zu Recht.
 DATEN_ENDUNGEN = {".json", ".txt", ".ini", ".cfg", ".conf", ".yaml", ".yml",
@@ -806,6 +811,67 @@ def _echter_schluessel(wert):
         return True
 
     return False
+
+
+def _erster_echter_schluessel(text):
+    """Erste Zeile mit einem echten Zugangsschluessel - oder None.
+
+    Gibt (Zeilennummer, Name, Wert) zurueck. Der Name allein (etwa
+    "password") reicht nicht - _echter_schluessel muss den Wert
+    dahinter bestaetigen.
+    """
+    for nr, zeile in enumerate(text.splitlines(), 1):
+        m = GEHEIM_WORTE.search(zeile)
+        if not m:
+            continue
+        if not _echter_schluessel(m.group(2)):
+            continue
+        return nr, m.group(1), m.group(2)
+    return None
+
+
+def _zugangsdaten_fundstelle(leser):
+    """Liest per leser() den Inhalt und sucht einen echten Schluessel.
+
+    Fuer Quelltextdateien (client_credentials.py und Aehnliches) sagt
+    der Name allein nichts - "_credentials" steht auch im Namen von
+    Fremdcode, der gar keine Zugangsdaten enthaelt. Erst ein echter
+    Fund im Inhalt rechtfertigt den Ausschluss. leser liefert den Text
+    oder None; bei None gilt die Datei als unverdaechtig.
+    """
+    if leser is None:
+        return None
+    try:
+        text = leser()
+    except Exception:
+        return None
+    if not text:
+        return None
+    fund = _erster_echter_schluessel(text)
+    if not fund:
+        return None
+    nr, name, _wert = fund
+    return "Zeile " + str(nr) + ": " + name
+
+
+def _lese_text_datei(pfad, max_bytes=2_000_000):
+    """Liest eine Textdatei fuer die Inhalts-Pruefung - oder None."""
+    try:
+        if os.path.getsize(pfad) > max_bytes:
+            return None
+        return open(pfad, "r", encoding="utf-8", errors="replace").read()
+    except Exception:
+        return None
+
+
+def _lese_zip_text(zf, eintrag, max_bytes=2_000_000):
+    """Liest eine Textdatei aus einem offenen ZIP - oder None."""
+    try:
+        if zf.getinfo(eintrag).file_size > max_bytes:
+            return None
+        return zf.read(eintrag).decode("utf-8", errors="replace")
+    except Exception:
+        return None
 
 
 DEINSTALL_PS1 = r"""
@@ -1045,16 +1111,31 @@ try {
 """
 
 
-def _geheim_grund(dateiname):
-    """Gibt den Grund zurueck, warum eine Datei draussen bleibt - oder None."""
+def _geheim_grund(dateiname, leser=None):
+    """Gibt den Grund zurueck, warum eine Datei draussen bleibt - oder None.
+
+    leser ist ein Aufruf ohne Argumente, der bei Bedarf den Inhalt der
+    Datei liefert (oder None). Er wird nur gebraucht, wenn der Name
+    einer Quelltextdatei nach GEHEIM_TEILE aussieht: bei Quelltext
+    entscheidet nicht der Name, sondern ob wirklich ein Schluessel
+    darin steht - siehe _zugangsdaten_fundstelle. Gemessen am
+    06.09.2026: client_credentials.py aus einer Fremdbibliothek (mcp)
+    enthaelt "_credentials" im Namen, aber keine Zugangsdaten im Text.
+    """
     n = dateiname.lower()
     if n in GEHEIM_NAMEN:
         return "Zugangsdaten"
     if os.path.splitext(n)[1] in GEHEIM_ENDUNGEN:
         return "Schluesseldatei"
     for teil in GEHEIM_TEILE:
-        if teil in n:
+        if teil not in n:
+            continue
+        if os.path.splitext(n)[1] not in QUELLTEXT_EXT:
             return "Zugangsdaten"
+        fundstelle = _zugangsdaten_fundstelle(leser)
+        if fundstelle:
+            return "Zugangsdaten (" + fundstelle + ")"
+        break
     if n.endswith(".flag"):
         return "Merker"
     if os.path.splitext(n)[1] in SKIP_EXT:
@@ -1077,18 +1158,13 @@ def _geheimnis_verdacht(dateien):
             txt = open(p, "r", encoding="utf-8", errors="replace").read()
         except Exception:
             continue
-        for nr, zeile in enumerate(txt.splitlines(), 1):
-            m = GEHEIM_WORTE.search(zeile)
-            if not m:
-                continue
-            if not _echter_schluessel(m.group(2)):
-                continue
-            wert = m.group(2)
-            gekuerzt = wert[:6] + "..." if len(wert) > 10 else wert
-            treffer.append((os.path.basename(p),
-                            m.group(1) + " Zeile " + str(nr)
-                            + ": " + gekuerzt))
-            break
+        fund = _erster_echter_schluessel(txt)
+        if not fund:
+            continue
+        nr, name, wert = fund
+        gekuerzt = wert[:6] + "..." if len(wert) > 10 else wert
+        treffer.append((os.path.basename(p),
+                        name + " Zeile " + str(nr) + ": " + gekuerzt))
     return treffer
 
 # Qt-Zusatzmodule, die PyInstaller sonst blind mitschleppt.
@@ -1669,7 +1745,8 @@ def _project_files(folder, mit_grund=False):
                    and d.lower() not in BETRIEB_DIRS
                    and d not in vcs]
         for fn in files:
-            grund = _geheim_grund(fn)
+            grund = _geheim_grund(
+                fn, leser=lambda: _lese_text_datei(os.path.join(root_, fn)))
             if not grund:
                 grund = _skip_grund(fn)
             if not grund and os.path.splitext(fn)[1].lower() \
@@ -3383,9 +3460,10 @@ class KIPackager:
                          and d.lower() != "python"
                          and d.lower() != "pakete"]
             for d in dateien:
-                grund = _geheim_grund(d) or _skip_grund(d)
-                if grund in ("Zugangsdaten", "Sicherungsdatei",
-                             "entsteht im Betrieb"):
+                grund = _geheim_grund(
+                    d, leser=lambda: _lese_text_datei(
+                        os.path.join(wurzel, d))) or _skip_grund(d)
+                if grund and grund.startswith(_ABBRUCH_GRUENDE):
                     gefunden.append(os.path.relpath(
                         os.path.join(wurzel, d), app_dir) + "  (" + grund + ")")
         if gefunden:
@@ -3772,14 +3850,18 @@ class KIPackager:
                             # Liegt innerhalb pakete/python - nur noch
                             # auf Zugangsdaten pruefen, nicht mehr auf
                             # BETRIEB_DIRS.
-                            grund = _geheim_grund(teile[-1])
-                            if grund == "Zugangsdaten":
+                            grund = _geheim_grund(
+                                teile[-1],
+                                leser=lambda e=eintrag: _lese_zip_text(zf, e))
+                            if grund and grund.startswith("Zugangsdaten"):
                                 schlimm.append(eintrag + "  (" + grund + ")")
                             continue
-                        grund = (_geheim_grund(teile[-1])
+                        grund = (_geheim_grund(
+                                     teile[-1],
+                                     leser=lambda e=eintrag:
+                                         _lese_zip_text(zf, e))
                                  or _skip_grund(teile[-1]))
-                        if grund in ("Zugangsdaten", "Sicherungsdatei",
-                                     "entsteht im Betrieb"):
+                        if grund and grund.startswith(_ABBRUCH_GRUENDE):
                             schlimm.append(eintrag + "  (" + grund + ")")
                 if schlimm:
                     os.remove(zip_path)

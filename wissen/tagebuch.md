@@ -10,3 +10,6 @@
 - 2026-09-06 [OFFEN] Fix-Entwurf aus vorheriger Zeile liegt bereit, aber weiterhin nicht eingetragen – Schreibmodus und Packlauf-Prüfung stehen aus.
 - 2026-09-06 Anfrage zum "Zwischenablage-Wächter" abgelehnt: Der Bestand existiert nicht im Projektordner `packer`, gehört zu einem anderen Projekt.
 - 2026-09-06 [OFFEN] Fix für die client_credentials.py-Falschmeldung (si
+- 2026-09-06 - Fehler behoben: `_geheim_grund()` entscheidet bei Quelltext-Endungen (.py u. a.) nicht mehr nach Dateiname, sondern liest bei Namenstreffern den Inhalt und lehnt nur bei echtem Zugangsschlüssel ab, mit Zeilennummer und Fundstelle im Abbruchgrund; alle drei Prüfstellen (Bauordner, Endkontrolle im Programmordner, Endkontrolle im ZIP) sowie `_geheimnis_verdacht()` wurden entsprechend angepasst.
+- 2026-09-06 - Mit synthetischen Tests und der echten `mcp`-Datei `client_credentials.py` geprüft: harmloser Fremdcode läuft durch, ein Test mit echtem Schlüssel wird korrekt mit Fundstelle abgelehnt.
+- 2026-09-06 - [OFFEN] Echter End-to-End-Packlauf mit einem `mcp`-Testprojekt über `testbau_kopflos.py` lief im Hintergrund, Ergebnis noch nicht bestätigt.

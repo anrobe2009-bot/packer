@@ -5,3 +5,4 @@
 - 2026-09-06 Weiterhin nur Entwurf – kein Schreibmodus verfügbar, Änderung nicht eingetragen, Packlauf zur Prüfung steht noch aus.
 - 2026-09-06 Fix-Entwurf aus vorheriger Zeile liegt bereit, aber weiterhin nicht eingetragen – Schreibmodus und Packlauf-Prüfung stehen aus.
 - 2026-09-06 Fix für die client_credentials.py-Falschmeldung (si
+- 2026-09-06 - Echter End-to-End-Packlauf mit einem `mcp`-Testprojekt über `testbau_kopflos.py` lief im Hintergrund, Ergebnis noch nicht bestätigt.
