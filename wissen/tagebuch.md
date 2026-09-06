@@ -8,3 +8,5 @@
 - 2026-09-06 [OFFEN] Weiterhin nur Entwurf – kein Schreibmodus verfügbar, Änderung nicht eingetragen, Packlauf zur Prüfung steht noch aus.
 - 2026-09-06 Kein neuer Fortschritt: erneut nur der Nur-Lesen-Modus bestätigt, keine weitere Änderung am Entwurf.
 - 2026-09-06 [OFFEN] Fix-Entwurf aus vorheriger Zeile liegt bereit, aber weiterhin nicht eingetragen – Schreibmodus und Packlauf-Prüfung stehen aus.
+- 2026-09-06 Anfrage zum "Zwischenablage-Wächter" abgelehnt: Der Bestand existiert nicht im Projektordner `packer`, gehört zu einem anderen Projekt.
+- 2026-09-06 [OFFEN] Fix für die client_credentials.py-Falschmeldung (si
