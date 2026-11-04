@@ -1,0 +1,11 @@
+[
+  {
+    "projekt": "CWB",
+    "datei": "core/test_orchestrator_befehle.py",
+    "zeile": 94,
+    "art": "API-Schluessel (sk-)",
+    "zeilenhash": "9878fef9feb4efea63c45a671e9de47d1739dc98aee3f2cd63e826b4255557e7",
+    "grund": "Testmuster in der Klasse VerbergenTest (MUSTER-Liste): erfundene Beispielwerte, mit denen geprueft wird, dass CWB Schluessel in Ausgaben verbirgt. Kein echter Schluessel. Gilt nur fuer diese Zeile, solange sie unveraendert ist.",
+    "eingetragen": "2026-11-04, auf Roberts Anweisung"
+  }
+]

@@ -10,7 +10,9 @@ Automatisch erzeugt am 04.11.2026 15:57.
 | packer_einfuehrung.py | 655 |  |
 | packer_hochladen.py | 425 |  |
 | packer_linux.py | 520 | Linux-Weg: Tarball mit zenity-Installer, Einzel- oder Projektmodus. |
-| packer_blank.py | 190 | Inhaltspruefung auf Zugangsdaten und persoenliche Pfade (blank packen). |
+| packer_vorstellung.py | 120 | Entwurfstext und Edge-TTS-Vorstellung (Katja) fuer die Webseite, erst nach Freigabe. |
+| packer_blank_ausnahmen.json | 14 | Bekannte Fehlalarme der Inhaltspruefung, je Zeile mit Hash und Begruendung. |
+| packer_blank.py | 230 | Inhaltspruefung auf Zugangsdaten und persoenliche Pfade (blank packen). |
 | packer_beschreibung.py | 392 | Laesst eine KI ansehen, was ein Programm tut, und beschreiben. |
 | packer_python.py | 373 |  |
 | werkzeug/probe_exe_messen.py | 167 |  |

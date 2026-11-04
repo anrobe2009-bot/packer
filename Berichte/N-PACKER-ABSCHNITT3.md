@@ -1,0 +1,59 @@
+# Packer Linux, Abschnitt 3: Zielwahl, Vorstellung, Abhängigkeiten, Pfade, Neupacken (04.11.)
+**Nicht geprüft:** Die echten zenity-Fenster (auch die neue Zielwahl-Liste) wurden nicht geöffnet und nicht mit Orca gehört, getestet wurde mit einer Attrappe; Edge TTS wurde nur mit einem neutralen Testsatz erprobt, der Fall „Netz nicht erreichbar“ nur über den Fall „edge-tts nicht installiert“ (gleiche Meldung). Installiert wurde nur in Test-Home-Ordnern unter `/tmp`, nie in dein echtes Home; die neu gepackte CWB, der Packer und der Memory Hub wurden nicht gestartet, und die Webseite liefert `pakete_neu/` nicht aus (nur `pakete/`).
+**Wichtig:** Bei CWB hätte `bruecke/daten_vor_umzug.tgz` (enthält `bruecke.db`) im neuen Paket gelegen; ein Archiv kann der Scan nicht lesen. Ich habe Archive jetzt generell ausgeschlossen und CWB neu gepackt (`pakete_neu/cwb_2`). `pakete_neu/cwb` ist überholt und enthält diese Datei: bitte nicht benutzen.
+Zurücknehmen je Punkt (ein Satz): alle Originalstände liegen in `.cwb_sicherung/abschnitt3_punkt1` bis `punkt5`; `packer.py` wurde nicht geändert.
+
+## 1. Zielwahl (nur für mich, nur Webseite, beide)
+- `packer.py ORDNER` (oder Dateien) fragt per zenity-Liste (Text-Rückfall im Terminal), oder `--ziel mich|webseite|beide`. Ohne Wahl oder bei „Abbrechen“ wird nichts gebaut (geprüft, Ausgabe: „Keine Wahl getroffen“, Code 2).
+- **Für mich:** baut im Temp-Ordner und ruft den Installer mit `--fuer-mich` (alle Fragen mit Vorgabe, kein Haftungsfenster, du bist der Entwickler): Installation nach `~/.local/share/<name>`, Eintrag im Anwendungsmenü und Verknüpfung auf dem Schreibtisch (Ordner per `xdg-user-dir`, sonst `~/Schreibtisch` oder `~/Desktop`), beide `.desktop` ausführbar (`-rwxrwxr-x`) und für GNOME als vertrauenswürdig markiert. Der Installer notiert beide Pfade in `.verknuepfungen`; die Deinstallation entfernt genau diese (nur wenn sie auf dieses Programm zeigen) samt Ordner. Geprüft: beide Dateien angelegt, Start läuft, Deinstallation entfernt Ordner, Menü- und Schreibtisch-Datei.
+- **Webseite:** `NAME/paket/NAME.zip`, `NAME/paket.json` (Titel, Fassung, Plattform Linux, Kurztext, Beschreibung), `NAME/audio/vorstellung.mp3` nur nach freigegebenem Text; die ZIP bleibt ausführbar (`installieren.sh` mit 0755 geprüft). Standardordner `/home/robert/maxfriends/pakete`, per `--webseite` änderbar; ein vorhandener Ordner gleichen Namens bricht den Bau ab (nichts wird überschrieben). Hochgeladen wird nie.
+- Zurücknehmen: `packer_linux.py` aus `.cwb_sicherung/abschnitt3_punkt1/` zurückkopieren.
+- Bekannt: Der Download-Starter der Webseite ist eine Windows-`.bat` (siehe N-PACKER-ABSCHNITT2); ob die Seite für Linux-ZIPs einen eigenen Knopf braucht, ist offen.
+
+## 2. Vorstellung (Edge TTS, Katja)
+- Neues Modul `packer_vorstellung.py` (mit `logging`) nutzt dieselbe Erzeugung wie die Windows-Pakete (`packer_einfuehrung.sprich_text`, `de-DE-KatjaNeural`). Der Text wird immer als Entwurf neben das Archiv geschrieben (`NAME-vorstellung-entwurf.txt` im Ausgabeordner, nie in den Webseitenordner). Gesprochen wird erst mit `--vorstellung-freigeben` (Entwurf) oder `--vorstellung-text DATEI` (dein Text).
+- Beschreibung aus `--kurz`/`--beschreibung`, aus einer vorhandenen `paket.json` (`--paketjson`, nur gelesen), sonst README oder Docstring. Für die drei Pakete habe ich die Beschreibung aus den vorhandenen `paket.json` unter `pakete/` verwendet.
+- Geprüft: Mit einem neutralen Testsatz entstand eine MP3 (21 KB, Katja) im Aufbau `audio/vorstellung.mp3`. Edge TTS ist im System-Python nicht installiert; dann meldet der Packer „Keine gesprochene Vorstellung erzeugt“, legt das Paket ohne Audio ab und erfindet nichts. Für den echten Lauf braucht dein Python `edge-tts` (`pip install --user edge-tts`).
+- **Entwürfe zur Freigabe** (jeweils 170–184 Wörter, etwa 65 bis 70 Sekunden; bisher nichts gesprochen und nichts an einen Dienst geschickt). Der gemeinsame Schluss lautet: „[Name] ist kostenlos, der Quellcode liegt offen. Auf dieser Seite können Sie das Programm in Fassung 1.0 für Linux herunterladen. So richten Sie es ein: Entpacken Sie die heruntergeladene ZIP-Datei und starten Sie darin die Datei installieren Punkt S H. Es öffnet sich ein Fenster, das Sie Schritt für Schritt durch die Installation führt. Zuerst erscheint ein Haftungsausschluss, den Sie ausdrücklich bestätigen. Danach fragt der Installer, ob installiert werden soll, und legt auf Wunsch einen Eintrag im Anwendungsmenü an. Das Programm wird nur in Ihrem Benutzerordner eingerichtet und verändert keine Systemdateien. Die Nutzung erfolgt auf eigene Gefahr, ohne Gewährleistung. Viel Freude mit [Name].“
+  - **Cwb:** „Willkommen bei Cwb, einem Werkzeug der KI Stammtisch Cologne Community. Dieses Programm hilft Ihnen, Ihre Aufgaben mit Claude Code zu organisieren und sicherzustellen, dass nichts verloren geht. Es ist besonders für Menschen gedacht, die lieber mit der Tastatur oder per Sprache arbeiten, da es alles Wichtige ansagt und jede Funktion doppelt erreichbar ist. Sie können Projekte auswählen und Befehle eingeben, wobei das Programm vor jeder Änderung einen Sicherungspunkt anlegt und kritische Schritte abfragt.“ + gemeinsamer Schluss.
+  - **Packer:** „Willkommen bei Packer, einem Werkzeug der KI Stammtisch Cologne Community. Dieses Programm hilft Ihnen, Ihre eigenen Python-Programme so zu verpacken, dass sie jeder nutzen kann, ohne etwas installieren zu müssen oder Virenwarnungen zu erhalten. Es ist für alle gedacht, die ihre selbstgeschriebenen Python-Programme an Freunde oder Familie weitergeben möchten, die keine Programmierkenntnisse haben. Sie wählen einfach aus, was verpackt werden soll, und das Programm erledigt den Rest.“ + gemeinsamer Schluss.
+  - **Memory Hub:** „Willkommen bei Memory Hub, einem Werkzeug der KI Stammtisch Cologne Community. Dieses Programm ist ein Gedächtnis für Ihre Projekte, besonders wenn Sie mit einer künstlichen Intelligenz zusammenarbeiten. Es merkt sich wichtige Entscheidungen, verworfene Wege und die Gründe dafür, damit die KI bei jedem neuen Gespräch sofort Bescheid weiß und Sie nicht alles wiederholen müssen. Es ist für jeden gedacht, der länger als ein Gespräch an derselben Sache arbeitet, und lässt sich einfach über ein Fenster oder per Texteingabe bedienen.“ + gemeinsamer Schluss.
+  - Hinweis: Der Schluss sagt „ZIP-Datei entpacken“ und „Fenster“; Cwb und Packer laufen unter Linux noch ungeprüft (Windows-Module), der Text verspricht das nicht ausdrücklich, setzt es aber voraus.
+- Zurücknehmen: `packer_vorstellung.py` nicht mehr benutzen und in `packer_linux.py` die Zeilen mit `packer_vorstellung` entfernen (Stand vorher: `.cwb_sicherung/abschnitt3_punkt2/`).
+
+## 3. Python-Abhängigkeiten
+- Der Installer legt `.venv` im Installationsordner an und installiert dort `requirements.txt` per pip, nie systemweit. Fehlt die Datei im Projekt, erzeugt der Packer sie aus den Importen (Standardbibliothek und eigene Module fallen weg). Neu: Es kommen nur Namen hinein, die der Packer als Paketnamen kennt oder die auf dem Bau-Rechner installiert sind; alles andere (z. B. `modelle`, `pfade`) wird gemeldet und als Kommentar in die Datei geschrieben, weil pip sonst ein fremdes Paket gleichen Namens laden könnte. Liegt eine `requirements.txt` des Projekts bei, wird sie genommen und auf offensichtlich fehlende Pakete hingewiesen. tkinter wird erkannt; fehlt es, warnt der Installer („sudo apt install python3-tk“).
+- Probelauf in `/tmp` (Testprojekt mit `tabulate`, ohne `requirements.txt`): Datei erzeugt, venv angelegt, Paket echt aus dem Netz installiert, installiertes Programm gestartet (Ausgabe und Argumente stimmen), `tabulate` ist im System-Python nicht vorhanden. Derselbe Ablauf aus der entpackten ZIP mit dem Test-Schalter `--vorgaben --haftung-akzeptiert` lief ebenfalls.
+- Zurücknehmen: `packer_linux.py` aus `.cwb_sicherung/abschnitt3_punkt3/` zurückkopieren.
+
+## 4. Pfade und Fehlalarme
+- Bei Webseite und beide ist `--pfade-neutralisieren` jetzt Standard (aus mit `--pfade-behalten`). Ersetzt wird nur in der Paketkopie, jede Datei wird gemeldet; Schlüssel werden nie ersetzt. Im Projekt blieb alles unverändert (`tabelle.py` im Testprojekt trägt weiter den Pfad, im Paket `benutzer`).
+- Packer (5 Stellen in 4 Dateien), Memory Hub (Archivdateien) und CWB (4 Dateien: Anweisung, ein Test, `bruecke/UMSCHALTEN.md`, `bruecke/docker-compose.yml`) wurden dadurch bereinigt; Spamkiller wurde nicht neu gepackt, hat aber nur Pfad-Treffer und geht damit durch (zuvor gemessen).
+- **Ausnahmeliste** `packer_blank_ausnahmen.json` mit genau einem Eintrag: CWB `core/test_orchestrator_befehle.py` Zeile 94. Grund: Testmuster in der Klasse `VerbergenTest`, mit denen CWB prüft, dass Schlüssel in Ausgaben verborgen werden. Die Ausnahme gilt nur bei gleichem Projekt, gleicher Zeile, gleicher Art und gleichem Hash der Zeile; ändert sich die Zeile, greift sie nicht mehr. Der Packer meldet die Ausnahme bei jedem Bau namentlich. Ich habe die Zeile nur maskiert angesehen.
+- Zurücknehmen: Eintrag aus `packer_blank_ausnahmen.json` löschen und `packer_blank.py` aus `.cwb_sicherung/abschnitt3_punkt4/` zurückkopieren.
+
+## 5. Neu gepackt (nur lokal, nichts veröffentlicht)
+Ordner `/home/robert/maxfriends/pakete_neu/`. Die vorhandenen Pakete in `pakete/` wurden nicht angefasst (11 Einträge wie vorher). Es sind **Linux-Pakete** aus dem Quellcode (kein Ersatz für die Windows-ZIPs); sie enthalten kein mitgeliefertes Python und keine Bibliotheken.
+
+| Ordner | Gültig? | Inhalt |
+|---|---|---|
+| `cwb_2` | ja | 136 Dateien, ZIP 1,1 MB |
+| `memory_hub_2` | ja | 36 Dateien, 116 KB |
+| `packer_2` | ja | 17 Dateien, 428 KB |
+| `cwb`, `memory_hub`, `packer` | **überholt, nicht benutzen** | erster Lauf; `cwb` enthält `bruecke/daten_vor_umzug.tgz`, die beiden anderen eine falsche automatische `requirements.txt` (Namen wie `modelle`, `pfade`) |
+
+Ich konnte die überholten Ordner nicht selbst aus dem Weg räumen (Verschieben außerhalb von Projekt und `/tmp` ist gesperrt, Löschen ist verboten). Bitte lösche sie oder lass sie mit einer Freigabe wegnehmen.
+
+**Prüflauf mit `packer_blank.py` über die fertigen ZIPs (nur Zahlen, keine Werte):** `cwb_2`, `memory_hub_2`, `packer_2` jeweils Geheimnisse 0, Pfade 0, Protokolle/Sicherungen 0, Berichte/wissen/.git/Cache 0; `cwb_2` mit 1 angewandter Ausnahme (die beschriebene Zeile). Nicht als Text prüfbar (Bilder, MP3, Binärdaten): cwb_2 6, packer_2 3, memory_hub_2 0. Aus dem Paket draußen bleiben jetzt auch Archive (`.tgz`, `.gz`, `.tar`, `.7z`, `.rar`, `.zip`).
+
+**Auffälligkeiten beim Neupacken:**
+- CWB: Die `requirements.txt` des Projekts ist unvollständig (der Packer meldet `PySide6`, `faster-whisper`, `numpy`, `sounddevice`) und `chromadb`, `claude_agent_sdk`, `mcp`, `starlette`, `win32clipboard` haben keinen sicheren Paketnamen; die installierte CWB wird unter Linux also vermutlich nicht startklar sein, bis die Liste ergänzt ist.
+- CWB-Paket enthält `bruecke/` (Dockerfile, `docker-compose.yml`, Server, Tests). Das ist dein Server-Aufbau, für Fremde nutzlos; ob er ins Paket soll, ist deine Entscheidung (Kandidat für die Ausschlussliste).
+- Memory Hub: `claude_agent_sdk`, `modelle`, `pfade`, `sicherheit`, `wissen` fehlen in der Paketliste (gehören vermutlich zu CWB `core/`); das Paket ist allein vermutlich nicht lauffähig.
+- `ai-terminal-bridge` wurde nicht angefasst.
+- Zurücknehmen: Die drei `_2`-Ordner (und die überholten) gehören in `pakete_neu/`; wegnehmen genügt, es ist nichts verlinkt.
+
+## Offen
+1. Texte freigeben (oder ändern), dann mit `--vorstellung-freigeben` bzw. `--vorstellung-text` die Audiodateien erzeugen lassen (`pip install --user edge-tts` nötig).
+2. Überholte Ordner in `pakete_neu/` entfernen.
+3. Soll `bruecke/` aus dem CWB-Paket ausgeschlossen werden, und wer ergänzt die `requirements.txt` der CWB?

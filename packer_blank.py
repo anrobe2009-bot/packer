@@ -5,11 +5,51 @@
 # Zugangsdaten und persoenliche Pfade. Es gibt nie einen Schluesselwert
 # aus - nur Datei, Zeile und Art des Fundes.
 
+import hashlib
+import json
 import logging
 import os
 import re
 
 LOG = logging.getLogger("packer_linux.blank")
+
+# Bekannte Fehlalarme. Jede Ausnahme gilt nur fuer EINE Zeile einer Datei in
+# einem Projekt und nur, solange der Hash der Zeile stimmt. Eintrag:
+# {"projekt", "datei", "zeile", "zeilenhash", "art", "grund"}
+AUSNAHMEN_DATEI = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "packer_blank_ausnahmen.json")
+
+
+def ausnahmen_laden():
+    try:
+        with open(AUSNAHMEN_DATEI, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as e:
+        LOG.error("Ausnahmeliste unlesbar: %s", e)
+        return []
+
+
+def ausnahmen_anwenden(treffer, projekt):
+    """Trennt bekannte Fehlalarme ab. Gibt (uebrig, angewandt) zurueck;
+    angewandt ist eine Liste (Treffer, Begruendung)."""
+    liste = [a for a in ausnahmen_laden()
+             if str(a.get("projekt", "")).lower() == str(projekt or "").lower()]
+    uebrig, angewandt = [], []
+    for t in treffer:
+        grund = None
+        for a in liste:
+            if (a.get("datei") == t.rel and a.get("zeile") == t.zeile
+                    and a.get("zeilenhash") == t.zeilenhash
+                    and a.get("art") == t.art):
+                grund = a.get("grund", "")
+                break
+        if grund is None:
+            uebrig.append(t)
+        else:
+            angewandt.append((t, grund))
+    return uebrig, angewandt
 
 # Ordner, die nie in ein Paket gehoeren (kleingeschrieben verglichen).
 # Ergaenzt SKIP_DIRS und BETRIEB_DIRS aus packer.py.
@@ -20,6 +60,7 @@ ZUSATZ_DIRS = {
 }
 # Dateien, die nur der Entwicklung dienen (Vergleich klein).
 ZUSATZ_NAMEN = {"claude.md", "nohup.out", ".ds_store", ".python-version"}
+ARCHIV_ENDEN = (".tgz", ".tar", ".tar.gz", ".gz", ".bz2", ".xz", ".7z", ".rar", ".zip")
 ZUSATZ_ENDEN = ("_heute.txt", "_sessions.txt", "_aufbau.txt", "~", ".swp",
                 ".sav", ".egg-info")
 
@@ -75,9 +116,11 @@ DATEN_EXT = {".json", ".txt", ".ini", ".cfg", ".conf", ".yaml", ".yml", ".xml",
 
 
 class Treffer:
-    """Ein Fund. wert wird nie gespeichert."""
-    def __init__(self, rel, zeile, kategorie, art):
+    """Ein Fund. Der Wert wird nie gespeichert, nur ein Hash der Zeile
+    (fuer die Ausnahmeliste: aendert sich die Zeile, gilt die Ausnahme nicht mehr)."""
+    def __init__(self, rel, zeile, text, kategorie, art):
         self.rel, self.zeile, self.kategorie, self.art = rel, zeile, kategorie, art
+        self.zeilenhash = hashlib.sha256(text.strip().encode("utf-8", "replace")).hexdigest()
 
     def __str__(self):
         return "%s, Zeile %d: %s" % (self.rel, self.zeile, self.art)
@@ -92,6 +135,10 @@ def zusatz_grund(rel):
     n = teile[-1].lower()
     if n in ZUSATZ_NAMEN or n.endswith(ZUSATZ_ENDEN):
         return "Entwicklungsdatei"
+    # Archive lassen sich nicht auf Zugangsdaten pruefen. Am 04.11.2026 haette
+    # CWB bruecke/daten_vor_umzug.tgz (mit der Datenbank der Bruecke) mitgenommen.
+    if n.endswith(ARCHIV_ENDEN):
+        return "Archiv, Inhalt nicht pruefbar"
     # Rotierte Protokolle (x.log.3) und Sicherungen (x.py.bak_vor_216,
     # x.json.vor_umbau, x.orig) hat der Namensfilter in packer.py nicht erkannt.
     if re.search(r"\.(log|bak|orig)(\.|_|$)|\.vor_|\.alt($|[-_.])|\.sicherung", n):
@@ -146,25 +193,25 @@ def pruefe_text(rel, text):
                 continue
             if any(p in s.lower() for p in ("xxx", "your", "example", "dein")):
                 continue
-            treffer.append(Treffer(rel, nr, "schluessel", art))
+            treffer.append(Treffer(rel, nr, zeile, "schluessel", art))
             gefunden = True
             break
         if gefunden:
             continue
         m = ZUWEISUNG_GEQUOTET.search(zeile)
         if m and _wert_verdaechtig(m.group(2), streng=not ist_daten):
-            treffer.append(Treffer(rel, nr, "schluessel", "Passwort oder Schluessel als Wert"))
+            treffer.append(Treffer(rel, nr, zeile, "schluessel", "Passwort oder Schluessel als Wert"))
             continue
         if ist_daten:
             m = ZUWEISUNG_NACKT.search(zeile)
             if m and _wert_verdaechtig(m.group(1), streng=False):
-                treffer.append(Treffer(rel, nr, "schluessel", "Passwort oder Schluessel als Wert"))
+                treffer.append(Treffer(rel, nr, zeile, "schluessel", "Passwort oder Schluessel als Wert"))
                 continue
         for m in PFAD_RE.finditer(zeile):
             name = next(g for g in m.groups() if g)
             if name.lower() in _ALLGEMEIN or name[0] in "<$%{~":
                 continue
-            treffer.append(Treffer(rel, nr, "pfad",
+            treffer.append(Treffer(rel, nr, zeile, "pfad",
                                    "persoenlicher Pfad (%s)" % m.group(0)))
             break
     return treffer
