@@ -10,3 +10,4 @@
 - 2026-09-06 `pk._probelauf_einmal` in `packer_pakete.py` setzt beim internen Test kein sys.frozen, prüft also nicht denselben Weg wie der echte Start und hätte diesen Fehler nicht gefunden.
 - 2026-11-04 Fünf Ja/Nein-Fragen an Robert im Bericht (getrennte Linux-Fassung, Zielsystem Zorin mit Systempython3, pip beim Installieren, Textinstaller als Zwischenstand, Pflege der Windows-Fassung).
 - 2026-11-04 Ob die gepackte CWB nach den Fixes vom 06.09. unter Windows startet, ist unbestätigt. `_probelauf_einmal` setzt kein `sys.frozen`.
+- 2026-11-04 Haftungs-Startbildschirm mit aktiver Bestätigung und Lizenzangabe steht nur als Platzhalter im Installer (Abschnitt 2). Robert muss noch entscheiden, ob die Windows-Fassung weiter gepflegt wird.

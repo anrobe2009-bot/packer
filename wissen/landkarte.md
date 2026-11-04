@@ -10,6 +10,7 @@ Automatisch erzeugt am 04.11.2026 15:18.
 | packer_hochladen.py | 425 |  |
 | packer_beschreibung.py | 392 | Laesst eine KI ansehen, was ein Programm tut, und beschreiben. |
 | packer_python.py | 373 |  |
+| packer_linux.py | 330 | Linux-Weg: baut .tar.gz mit Text-Installer, start.sh, deinstallieren.sh (Abschnitt 1). |
 | werkzeug/probe_exe_messen.py | 167 |  |
 | werkzeug/pruefe_webseite.py | 143 |  |
 | werkzeug/testbau_kopflos.py | 135 |  |

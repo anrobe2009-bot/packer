@@ -75,7 +75,8 @@ def _base():
     return os.path.dirname(sys.executable if getattr(sys,"frozen",False) else os.path.abspath(__file__))
 
 FLAG = os.path.join(_base(), "packer_accepted.flag")
-ZIEL_ORDNER = os.path.join(os.environ["USERPROFILE"], "Desktop", "KI Tools Stammtisch")
+ZIEL_ORDNER = os.path.join(os.environ.get("USERPROFILE") or os.path.expanduser("~"),
+                           "Desktop", "KI Tools Stammtisch")
 # Die Marke. Sie steht in packer_marke.json und wird auf jeden Text
 # angewendet, der das Haus verlaesst - Installierer, Deinstallierer,
 # Dokumentation, Name des Archivs.
@@ -4096,6 +4097,11 @@ class KIPackager:
 
 
 if __name__ == "__main__":
+    # Weiche nach Betriebssystem: Unter Linux baut packer_linux.py
+    # (Tarball mit Text-Installer); der Windows-Weg bleibt unveraendert.
+    if not sys.platform.startswith("win"):
+        import packer_linux
+        sys.exit(packer_linux.main(sys.argv[1:]))
     if not os.path.exists(FLAG):
         if not show_splash():
             sys.exit(0)
