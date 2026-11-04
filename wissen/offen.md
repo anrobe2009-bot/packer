@@ -12,3 +12,5 @@
 - 2026-11-04 Ob die gepackte CWB nach den Fixes vom 06.09. unter Windows startet, ist unbestätigt. `_probelauf_einmal` setzt kein `sys.frozen`.
 - 2026-11-04 Haftungs-Startbildschirm mit aktiver Bestätigung und Lizenzangabe steht nur als Platzhalter im Installer (Abschnitt 2). Robert muss noch entscheiden, ob die Windows-Fassung weiter gepflegt wird.
 - 2026-11-04 Fünf Ja/Nein-Fragen an Robert im Bericht: Wahlfeld "für mich installieren oder veröffentlichen", Erzeugung der gesprochenen Vorstellung, `.tar.gz` bzw. ZIP für die Webseite (sie findet nur `.zip`), Inhaltsprüfung auch im Windows-Packer, Bereinigung der veröffentlichten Pakete. Dort stecken `C:\Users\Entwickler`-Pfade und Protokolle, bei `ai-terminal-bridge` besteht Verdacht auf Zugangsdaten in drei JSON-Dateien.
+- 2026-11-04 Robert muss entscheiden: `ai-terminal-bridge` hat fest eingetragenen Token `CTB_PASTE_TOKEN` (`ai_terminal.py:4406`). Prüfen, ob er noch gilt, Paket aus `pakete/` nehmen und bereinigt neu packen. `cwb`, `memory_hub` und `packer` sollten ebenfalls neu gepackt werden.
+- 2026-11-04 `hausgemacht` hat nur eine alte APK 0.9.0 ohne ZIP und Vorstellung, die Webseite findet es nicht.
