@@ -21,3 +21,6 @@
 - Offene Punkte stehen in `wissen/offen.md`.
 - Was getan und entschieden wurde, steht in `wissen/tagebuch.md`.
 - Beides wird von CWB gepflegt. Schreib nicht selbst hinein, ausser du wirst gefragt.
+
+## Landkarte
+Vor jeder Suche im Code zuerst wissen/landkarte.md lesen. Neue Dateien dort mit einer Zeile eintragen.

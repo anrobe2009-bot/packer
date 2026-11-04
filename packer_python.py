@@ -199,6 +199,40 @@ def tkinter_nachruesten(ziel, log=None):
     return True
 
 
+# -------------------------------------------------------------- pywin32
+
+def pywin32_dlls_einbetten(programmordner, ziel, log=None):
+    r"""
+    pywintypes und pythoncom sind keine gewoehnlichen Erweiterungen. Ihr
+    Lade-Shim (win32\lib\pywintypes.py, ebenso pythoncom.py) sucht die
+    DLL nicht ueber den normalen Import, sondern - sobald sys.frozen
+    gesetzt ist, wie starter.py es tut - durch Abklappern von sys.path
+    nach dem blossen Dateinamen (os.path.join(look, dateiname)). Der
+    Ordner pywin32_system32 liegt zwar in pakete\\pywin32_system32,
+    steht aber selbst nirgends in sys.path - os.add_dll_directory hilft
+    hier nicht, weil dieser Weg keine gewoehnliche DLL-Suche ist.
+    Am 06.09.2026 scheiterte deshalb jedes gebaute Programm mit pywin32
+    an "Module 'pywintypes' isn't in frozen sys.path".
+
+    Abhilfe: die DLLs zusaetzlich direkt neben python.exe legen. Dieser
+    Ordner steht ueber die Zeile "." in der pth-Datei ohnehin in
+    sys.path.
+    """
+    quelle = os.path.join(programmordner, "pakete", "pywin32_system32")
+    if not os.path.isdir(quelle):
+        return 0
+    kopiert = 0
+    for name in os.listdir(quelle):
+        klein = name.lower()
+        if klein.endswith(".dll") and (klein.startswith("pywintypes")
+                                        or klein.startswith("pythoncom")):
+            shutil.copy2(os.path.join(quelle, name), os.path.join(ziel, name))
+            kopiert += 1
+    if kopiert:
+        _log(log, "pywin32-DLLs neben python.exe gelegt: {}".format(kopiert))
+    return kopiert
+
+
 # ------------------------------------------------------------- Fremdpakete
 
 def _site_packages():
@@ -300,6 +334,7 @@ def python_mitliefern(programmordner, pakete=(), log=None):
     tkinter_nachruesten(ziel, log)
     if pakete:
         kopiere_pakete(ziel, pakete, log)
+    pywin32_dlls_einbetten(programmordner, ziel, log)
 
     exe = os.path.join(ziel, "pythonw.exe")
     if not os.path.exists(exe):

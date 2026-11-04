@@ -87,20 +87,28 @@ def _module_von(verteilung):
 
 def _version_gilt(bedingung):
     """
-    Prueft die python_version-Bedingung einer Abhaengigkeit gegen die
-    laufende Python-Version. Was nicht sicher zu lesen ist, gilt - eine
-    falsch verworfene Abhaengigkeit faellt erst beim Empfaenger auf.
+    Prueft die python_version- oder python_full_version-Bedingung einer
+    Abhaengigkeit gegen die laufende Python-Version. Was nicht sicher zu
+    lesen ist, gilt - eine falsch verworfene Abhaengigkeit faellt erst
+    beim Empfaenger auf.
+
+    python_full_version vergleicht drei Stellen (3.10.2), python_version
+    zwei (3.10). Am 11.09.2026 gemessen: chromadb nennt graphlib-backport
+    nur fuer python_full_version < '3.9', build nennt importlib-metadata
+    nur fuer python_full_version < "3.10.2" - beide gab es unter 3.13
+    nie, und weil nur python_version gelesen wurde, brach der Bau ab.
     """
     import re
-    hier = sys.version_info[:2]
-    for zeichen, zahl in re.findall(
-            r"python_version\s*(<=|>=|==|!=|<|>)\s*[\"']([0-9.]+)[\"']",
+    for art, zeichen, zahl in re.findall(
+            r"python(_full)?_version\s*(<=|>=|==|!=|<|>)\s*[\"']([0-9.]+)[\"']",
             bedingung):
+        stellen = 3 if art else 2
+        hier = tuple(sys.version_info[:stellen])
         try:
-            teile = tuple(int(t) for t in zahl.split(".")[:2])
+            teile = tuple(int(t) for t in zahl.split(".")[:stellen])
         except ValueError:
             continue
-        while len(teile) < 2:
+        while len(teile) < stellen:
             teile = teile + (0,)
         if zeichen == "<" and not (hier < teile):
             return False
@@ -148,7 +156,7 @@ def _pflicht_abhaengigkeiten(verteilung):
             # gebaut wird. aiohttp nennt async-timeout nur fuer
             # python_version < "3.11" - unter 3.13 gibt es das Paket
             # gar nicht, und die Warnung war jedesmal grundlos.
-            if "python_version" in bedingung and not _version_gilt(bedingung):
+            if "_version" in bedingung and not _version_gilt(bedingung):
                 continue
         name = zeile.split(";")[0].strip()
         for trenner in ("<", ">", "=", "!", "~", "[", " ", "("):

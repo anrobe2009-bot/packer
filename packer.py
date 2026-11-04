@@ -708,6 +708,9 @@ GEHEIM_MIT_ENDUNG_EXT = {".json", ".txt", ".dat", ".ini", ".cfg", ".yaml"}
 # Programmdateien. Ihr Name sagt nichts ueber ihren Inhalt aus.
 QUELLTEXT_EXT = {".py", ".pyw", ".js", ".ts", ".css", ".html",
                  ".htm", ".md", ".c", ".h", ".cpp", ".cs", ".java"}
+# Uebersetzte Programmdateien: gleicher Inhalt wie die Quelle daneben,
+# aber nicht als Text lesbar.
+UEBERSETZT_EXT = {".pyc", ".pyo"}
 
 # Alles, was nach Zugangsdaten riecht. Diese Dateien duerfen unter keinen
 # Umstaenden in ein Paket, das weitergegeben wird.
@@ -786,6 +789,12 @@ def _echter_schluessel(wert):
     if w[0] in "$%<{(" or w.startswith("&"):
         return False
     if "\\" in w or "/" in w:
+        return False
+    # Ein Aufruf oder Ausdruck, kein Wert. Am 11.09.2026 gemessen:
+    # id_token = google.oauth2.id_token.fetch_id_token(request ...
+    # aus google/oauth2/id_token.py galt als Schluessel - lang genug,
+    # Ziffer drin, bunt genug. Kein Schluessel enthaelt eine Klammer.
+    if "(" in w or ")" in w:
         return False
 
     # Der Name einer Umgebungsvariablen: nur Grossbuchstaben, Ziffern
@@ -1130,7 +1139,15 @@ def _geheim_grund(dateiname, leser=None):
     for teil in GEHEIM_TEILE:
         if teil not in n:
             continue
-        if os.path.splitext(n)[1] not in QUELLTEXT_EXT:
+        endung = os.path.splitext(n)[1]
+        if endung in UEBERSETZT_EXT:
+            # Uebersetzter Quelltext (__pycache__ in pakete/). Die .py
+            # daneben wurde schon geprueft; der Name allein - etwa
+            # v1_secret.cpython-313.pyc aus kubernetes - sagt nichts.
+            # Gemessen am 11.09.2026: 21 solcher Dateien brachen den
+            # Bau von CWB ab.
+            break
+        if endung not in QUELLTEXT_EXT:
             return "Zugangsdaten"
         fundstelle = _zugangsdaten_fundstelle(leser)
         if fundstelle:
@@ -1499,7 +1516,10 @@ def _pfade_entschaerfen(dateien, log=None):
     gesamt = 0
     for pfad in dateien:
         try:
-            with open(pfad, "r", encoding="utf-8",
+            # utf-8-sig statt utf-8: ein BOM am Dateianfang (siehe
+            # _copy_sources) wuerde sonst beim Zurueckschreiben unveraendert
+            # als Zeichen mitgenommen, statt beim Lesen zu verschwinden.
+            with open(pfad, "r", encoding="utf-8-sig",
                       errors="replace") as fh:
                 text = fh.read()
         except Exception:
@@ -1539,6 +1559,51 @@ def _inhalt_pruefen(dateien, log=None):
                     funde.append((pfad, nr, was))
                     break
     return funde
+
+
+def _py_dateien_pruefen(app_dir):
+    """Letzte Sicherung vor dem Ausliefern (Byte-Suche vom 08.10.2026):
+    jede .py-Datei im fertigen Paket muss sich mit py_compile uebersetzen
+    lassen - sonst startet das Paket beim Empfaenger ueberhaupt nicht.
+
+    py_compile allein entscheidet, nicht eine blosse Suche nach dem Byte-
+    Muster EF BB BF (UTF-8-BOM): core/landkarte.py traegt so ein Muster
+    absichtlich MITTEN im Quelltext, als Teil eines Zeichenketten-Werts
+    (text.lstrip("<BOM>")) - das ist gueltiges Python und baut fehlerfrei.
+    Nur wenn eine Datei sich NICHT uebersetzen laesst, wird zusaetzlich
+    nachgesehen, ob ein BOM ausserhalb von Byte 0 im Spiel ist, damit die
+    Fehlermeldung die Ursache nennt statt nur "SyntaxError".
+
+    Gibt eine Fehlermeldung zurueck (leer = alles sauber)."""
+    import py_compile
+    probleme = []
+    for wurzel, _ordner, dateien in os.walk(app_dir):
+        for name in dateien:
+            if not name.lower().endswith((".py", ".pyw")):
+                continue
+            pfad = os.path.join(wurzel, name)
+            try:
+                py_compile.compile(pfad, doraise=True)
+            except Exception as exc:
+                rel = os.path.relpath(pfad, app_dir)
+                hinweis = ""
+                try:
+                    with open(pfad, "rb") as fh:
+                        rohbytes = fh.read()
+                    ab = 3 if rohbytes[:3] == b"\xef\xbb\xbf" else 0
+                    fund = rohbytes.find(b"\xef\xbb\xbf", ab)
+                    if fund != -1:
+                        hinweis = f" - UTF-8-BOM mitten in der Datei, Byte {fund}"
+                except OSError:
+                    pass
+                probleme.append(f"{rel}: {exc}{hinweis}")
+    if not probleme:
+        return ""
+    return ("Gebaute Fassung uebersetzt sich nicht und wird NICHT "
+            "ausgeliefert:\n"
+            + "\n".join("   " + p for p in probleme[:15])
+            + (f"\n   ... und {len(probleme) - 15} weitere"
+               if len(probleme) > 15 else ""))
 
 
 # Was der Packager selbst ins Paket legt. Diese Dateien duerfen die
@@ -1814,8 +1879,41 @@ def _einstieg_liste(folder):
     return sorted(tief, key=lambda r: (r.count("/"), r.lower()))
 
 
+def _paket_einstieg(folder):
+    """Feste Startdatei aus paket.json, falls dort mit "einstieg" eingetragen.
+
+    Noetig, weil das Raten bei mehreren eigenstaendig lauffaehigen Dateien
+    (jede mit __main__-Block) reine Punktgleichheit liefern kann - dann
+    entscheidet die Sortierung allein den Namen alphabetisch, ohne Bezug
+    zum tatsaechlich gewollten Programmstart. CWB traf das am 12.09.2026:
+    core/android_screenshot.py und core/fenster.py standen gleichauf,
+    "android_screenshot.py" gewann nur weil es im Alphabet vor "fenster.py"
+    liegt - starter.py oeffnete danach kein Fenster mehr, sondern nahm nur
+    einen Screenshot auf und beendete sich.
+    """
+    pfad = os.path.join(folder, "paket.json")
+    if not os.path.exists(pfad):
+        return ""
+    try:
+        with open(pfad, "r", encoding="utf-8") as fh:
+            angaben = json.load(fh)
+    except Exception:
+        return ""
+    einstieg = str(angaben.get("einstieg", "")).strip().replace("\\", "/")
+    if einstieg and os.path.exists(os.path.join(folder, einstieg)):
+        return einstieg
+    return ""
+
+
 def _guess_entry(folder):
-    """Startdatei raten: bevorzugt eine Datei mit __main__-Block."""
+    """Startdatei raten: bevorzugt eine Datei mit __main__-Block.
+
+    Steht in paket.json eine feste Angabe unter "einstieg", gilt sie
+    unbedingt - kein Raten, kein alphabetischer Zufall.
+    """
+    fest = _paket_einstieg(folder)
+    if fest:
+        return fest
     cands = _einstieg_liste(folder)
     if not cands:
         return ""
@@ -3261,7 +3359,17 @@ class KIPackager:
         else:
             shutil.copy2(os.path.join(folder, entry), os.path.join(dest, entry))
             self._log("Script kopiert.")
-        orig = open(os.path.join(dest, entry), "r", encoding="utf-8",
+        # Byte-Suche vom 08.10.2026: ein UTF-8-BOM an Byte 0 der Startdatei
+        # (im CWB-Projekt seit dem 02.10.2026 in core/fenster.py vorhanden,
+        # ein Rest aus Block 91 - von Python dort stillschweigend geduldet,
+        # weil es nur am allerersten Byte einer Quelldatei zaehlt) landete
+        # beim Lesen mit "utf-8" unveraendert als Zeichen U+FEFF in `orig`
+        # und damit - nach dem Vorspann - MITTEN in der fertigen Datei, wo
+        # Python es nicht mehr duldet: "SyntaxError: invalid non-printable
+        # character U+FEFF". "utf-8-sig" liest genauso, entfernt aber ein
+        # BOM ausschliesslich am Anfang der gelesenen Datei - der einzige
+        # Ort, an dem eines je gueltig steht.
+        orig = open(os.path.join(dest, entry), "r", encoding="utf-8-sig",
                     errors="replace").read()
         marke = lade_marke()
         wrap = (WRAPPER_TPL.replace("~APPNAME~", name)
@@ -3476,6 +3584,18 @@ class KIPackager:
                             "Siehe Log. Nichts wurde gepackt.")
         self._log("Endkontrolle bestanden - keine Zugangs- oder "
                   "Betriebsdaten im Paket.")
+
+        uebersetzungsfehler = _py_dateien_pruefen(app_dir)
+        if uebersetzungsfehler:
+            self._log("ABBRUCH - " + uebersetzungsfehler)
+            _ton("fehler")
+            try:
+                ph.sag("Abbruch. Eine Datei im gebauten Paket laesst sich "
+                       "nicht uebersetzen. Es wurde nichts ausgeliefert.")
+            except Exception:
+                pass
+            return None, uebersetzungsfehler
+        self._log("Jede .py-Datei im Paket uebersetzt fehlerfrei.")
 
         pakete = []
         try:
