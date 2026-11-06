@@ -1,0 +1,176 @@
+test_anbieterfehler (test_logik.Aufnahmetests.test_anbieterfehler) ... ok
+test_aufnahme (test_logik.Aufnahmetests.test_aufnahme) ... ok
+test_aufnahme_bereinigt (test_logik.Aufnahmetests.test_aufnahme_bereinigt) ... ok
+test_freigabe_erteilt (test_logik.Aufnahmetests.test_freigabe_erteilt) ... ok
+test_freigabe_gesperrt (test_logik.Aufnahmetests.test_freigabe_gesperrt) ... ok
+test_kleine_aufnahme_entfernt (test_logik.Aufnahmetests.test_kleine_aufnahme_entfernt) ... ok
+test_leertext (test_logik.Aufnahmetests.test_leertext) ... ok
+test_ohne_anbieter (test_logik.Aufnahmetests.test_ohne_anbieter) ... ok
+test_paket_schreiben (test_logik.Aufnahmetests.test_paket_schreiben) ... ok
+test_splash_schreiben (test_logik.Aufnahmetests.test_splash_schreiben) ... ok
+test_atomare_ausgabe (test_logik.Quellentests.test_atomare_ausgabe) ... ok
+test_atomare_ausgabe_fehler_raeumt_auf (test_logik.Quellentests.test_atomare_ausgabe_fehler_raeumt_auf) ... ok
+test_ausgabe_nur_zweitfassung (test_logik.Quellentests.test_ausgabe_nur_zweitfassung) ... ok
+test_beschreibung_docstring (test_logik.Quellentests.test_beschreibung_docstring) ... ok
+test_beschreibung_explizit (test_logik.Quellentests.test_beschreibung_explizit) ... ok
+test_beschreibung_paket_prioritaet (test_logik.Quellentests.test_beschreibung_paket_prioritaet) ... ok
+test_beschreibung_readme (test_logik.Quellentests.test_beschreibung_readme) ... ok
+test_beschreibungsreihenfolge (test_logik.Quellentests.test_beschreibungsreihenfolge) ... ok
+test_docstring (test_logik.Quellentests.test_docstring) ... ok
+test_docstring_alphabetisch (test_logik.Quellentests.test_docstring_alphabetisch) ... ok
+test_docstring_syntaxfehler (test_logik.Quellentests.test_docstring_syntaxfehler) ... ok
+test_eigener_text_vorrang (test_logik.Quellentests.test_eigener_text_vorrang) ... ok
+test_geschuetzte_quellen_ohne_lesen (test_logik.Quellentests.test_geschuetzte_quellen_ohne_lesen) ... ok
+test_kaputtes_paket_rueckfall (test_logik.Quellentests.test_kaputtes_paket_rueckfall) ... ok
+test_keine_quelle (test_logik.Quellentests.test_keine_quelle) ... ok
+test_meta_liste (test_logik.Quellentests.test_meta_liste) ... ok
+test_pakettext (test_logik.Quellentests.test_pakettext) ... ok
+test_pfad_ausserhalb_abgewiesen (test_logik.Quellentests.test_pfad_ausserhalb_abgewiesen) ... ok
+test_stimme_eigen (test_logik.Quellentests.test_stimme_eigen) ... ok
+test_stimme_standard (test_logik.Quellentests.test_stimme_standard) ... ok
+test_symlink_ausbruch (test_logik.Quellentests.test_symlink_ausbruch) ... ok
+test_zweitordner_beschreibung_vor_eigenem (test_logik.Quellentests.test_zweitordner_beschreibung_vor_eigenem) ... ok
+test_zweitordner_eigener (test_logik.Quellentests.test_zweitordner_eigener) ... ok
+test_absatz_auswahl (test_logik.Texttests.test_absatz_auswahl) ... ok
+test_absatz_leer (test_logik.Texttests.test_absatz_leer) ... ok
+test_absatz_maximal (test_logik.Texttests.test_absatz_maximal) ... ok
+test_bereinigen (test_logik.Texttests.test_bereinigen) ... ok
+test_ersatztext (test_logik.Texttests.test_ersatztext) ... ok
+test_kurztext_bleibt (test_logik.Texttests.test_kurztext_bleibt) ... ok
+test_langwort (test_logik.Texttests.test_langwort) ... ok
+test_markdown_code (test_logik.Texttests.test_markdown_code) ... ok
+test_markdown_frage (test_logik.Texttests.test_markdown_frage) ... ok
+test_markdown_kurz (test_logik.Texttests.test_markdown_kurz) ... ok
+test_markdown_link (test_logik.Texttests.test_markdown_link) ... ok
+test_markdown_titel (test_logik.Texttests.test_markdown_titel) ... ok
+test_markdown_zitatblock (test_logik.Texttests.test_markdown_zitatblock) ... ok
+test_paketaufbau (test_logik.Texttests.test_paketaufbau) ... ok
+test_satzgrenze (test_logik.Texttests.test_satzgrenze) ... ok
+test_satzzeichen_prioritaet (test_logik.Texttests.test_satzzeichen_prioritaet) ... ok
+test_splash_marke (test_logik.Texttests.test_splash_marke) ... ok
+test_splash_standard (test_logik.Texttests.test_splash_standard) ... ok
+test_ungueltige_grenze (test_logik.Texttests.test_ungueltige_grenze) ... ok
+test_vorstellung_satzende (test_logik.Texttests.test_vorstellung_satzende) ... ok
+test_vorstellung_vollstaendig (test_logik.Texttests.test_vorstellung_vollstaendig) ... ok
+test_wartezeit (test_logik.Texttests.test_wartezeit) ... ok
+test_woerter (test_logik.Texttests.test_woerter) ... ok
+test_wortgrenze (test_logik.Texttests.test_wortgrenze) ... ok
+test_einfuehrung_weiter (test_logik.Zustandstests.test_einfuehrung_weiter) ... ok
+test_erneut_ohne_haken (test_logik.Zustandstests.test_erneut_ohne_haken) ... ok
+test_erststart (test_logik.Zustandstests.test_erststart) ... ok
+test_fertig_idempotent (test_logik.Zustandstests.test_fertig_idempotent) ... ok
+test_keine_einfuehrung (test_logik.Zustandstests.test_keine_einfuehrung) ... ok
+test_name_kein_pfad (test_logik.Zustandstests.test_name_kein_pfad) ... ok
+test_speicherfehler_weiter (test_logik.Zustandstests.test_speicherfehler_weiter) ... ok
+test_start_weiter (test_logik.Zustandstests.test_start_weiter) ... ok
+test_ungueltiges_kennzeichen (test_logik.Zustandstests.test_ungueltiges_kennzeichen) ... ok
+test_zoom_grenzen (test_logik.Zustandstests.test_zoom_grenzen) ... ok
+test_zoom_persistenz (test_logik.Zustandstests.test_zoom_persistenz) ... ok
+test_zoom_schritte (test_logik.Zustandstests.test_zoom_schritte) ... ok
+test_zoom_standard (test_logik.Zustandstests.test_zoom_standard) ... ok
+test_zoom_ungueltige_ausgabe (test_logik.Zustandstests.test_zoom_ungueltige_ausgabe) ... ok
+test_zoom_ungueltiger_inhalt (test_logik.Zustandstests.test_zoom_ungueltiger_inhalt) ... ok
+test_zustand_getrennt (test_logik.Zustandstests.test_zustand_getrennt) ... ok
+test_aufnahmedauer (test_oberflaeche.Oberflaechentests.test_aufnahmedauer) ... This plugin does not support propagateSizeHints()
+ok
+test_automatisches_vorlesen (test_oberflaeche.Oberflaechentests.test_automatisches_vorlesen) ... This plugin does not support propagateSizeHints()
+ok
+test_beendet_signal_einmal (test_oberflaeche.Oberflaechentests.test_beendet_signal_einmal) ... This plugin does not support propagateSizeHints()
+ok
+test_dauer_nach_weiter_ignoriert (test_oberflaeche.Oberflaechentests.test_dauer_nach_weiter_ignoriert) ... This plugin does not support propagateSizeHints()
+ok
+test_einfuehrungsfokus (test_oberflaeche.Oberflaechentests.test_einfuehrungsfokus) ... This plugin does not support propagateSizeHints()
+ok
+test_enter_noch_einmal (test_oberflaeche.Oberflaechentests.test_enter_noch_einmal) ... This plugin does not support propagateSizeHints()
+ok
+test_enter_start_weiter (test_oberflaeche.Oberflaechentests.test_enter_start_weiter) ... This plugin does not support propagateSizeHints()
+ok
+test_enter_stopp (test_oberflaeche.Oberflaechentests.test_enter_stopp) ... This plugin does not support propagateSizeHints()
+ok
+test_enter_weiter (test_oberflaeche.Oberflaechentests.test_enter_weiter) ... This plugin does not support propagateSizeHints()
+ok
+test_escape_beendet (test_oberflaeche.Oberflaechentests.test_escape_beendet) ... This plugin does not support propagateSizeHints()
+ok
+test_fokus_ansage (test_oberflaeche.Oberflaechentests.test_fokus_ansage) ... This plugin does not support propagateSizeHints()
+ok
+test_fremde_tasten_ignoriert (test_oberflaeche.Oberflaechentests.test_fremde_tasten_ignoriert) ... This plugin does not support propagateSizeHints()
+ok
+test_gesamtes_fenster_per_tastatur_scrollbar (test_oberflaeche.Oberflaechentests.test_gesamtes_fenster_per_tastatur_scrollbar) ... This plugin does not support propagateSizeHints()
+ok
+test_haken_tastatur (test_oberflaeche.Oberflaechentests.test_haken_tastatur) ... This plugin does not support propagateSizeHints()
+ok
+test_hilfe (test_oberflaeche.Oberflaechentests.test_hilfe) ... This plugin does not support propagateSizeHints()
+ok
+test_keine_einfuehrung_ende (test_oberflaeche.Oberflaechentests.test_keine_einfuehrung_ende) ... This plugin does not support propagateSizeHints()
+ok
+test_kleines_fenster_grosser_zoom (test_oberflaeche.Oberflaechentests.test_kleines_fenster_grosser_zoom) ... This plugin does not support propagateSizeHints()
+ok
+test_leertaste_start_weiter (test_oberflaeche.Oberflaechentests.test_leertaste_start_weiter) ... This plugin does not support propagateSizeHints()
+ok
+test_leertaste_text_stoppt (test_oberflaeche.Oberflaechentests.test_leertaste_text_stoppt) ... This plugin does not support propagateSizeHints()
+ok
+test_schliessen_einfuehrung (test_oberflaeche.Oberflaechentests.test_schliessen_einfuehrung) ... This plugin does not support propagateSizeHints()
+ok
+test_schliessen_start (test_oberflaeche.Oberflaechentests.test_schliessen_start) ... This plugin does not support propagateSizeHints()
+ok
+test_space_noch_einmal (test_oberflaeche.Oberflaechentests.test_space_noch_einmal) ... This plugin does not support propagateSizeHints()
+ok
+test_sprachfehler_sichtbar (test_oberflaeche.Oberflaechentests.test_sprachfehler_sichtbar) ... This plugin does not support propagateSizeHints()
+ok
+test_start_tabfolge (test_oberflaeche.Oberflaechentests.test_start_tabfolge) ... This plugin does not support propagateSizeHints()
+ok
+test_start_wartet_auf_systemstimme (test_oberflaeche.Oberflaechentests.test_start_wartet_auf_systemstimme) ... This plugin does not support propagateSizeHints()
+ok
+test_startfokus (test_oberflaeche.Oberflaechentests.test_startfokus) ... This plugin does not support propagateSizeHints()
+ok
+test_startuhr (test_oberflaeche.Oberflaechentests.test_startuhr) ... This plugin does not support propagateSizeHints()
+ok
+test_stimme_stumm_ohne_module (test_oberflaeche.Oberflaechentests.test_stimme_stumm_ohne_module) ... ok
+test_tab_rueckwaerts (test_oberflaeche.Oberflaechentests.test_tab_rueckwaerts) ... This plugin does not support propagateSizeHints()
+ok
+test_tabfolge (test_oberflaeche.Oberflaechentests.test_tabfolge) ... This plugin does not support propagateSizeHints()
+ok
+test_text_nicht_aenderbar (test_oberflaeche.Oberflaechentests.test_text_nicht_aenderbar) ... This plugin does not support propagateSizeHints()
+ok
+test_text_scrollbar (test_oberflaeche.Oberflaechentests.test_text_scrollbar) ... This plugin does not support propagateSizeHints()
+ok
+test_ziffernblock_weiter (test_oberflaeche.Oberflaechentests.test_ziffernblock_weiter) ... This plugin does not support propagateSizeHints()
+ok
+test_zoom_neues_fenster (test_oberflaeche.Oberflaechentests.test_zoom_neues_fenster) ... This plugin does not support propagateSizeHints()
+ok
+test_zoom_nicht_kumulativ (test_oberflaeche.Oberflaechentests.test_zoom_nicht_kumulativ) ... This plugin does not support propagateSizeHints()
+ok
+test_zoom_speicherfehler (test_oberflaeche.Oberflaechentests.test_zoom_speicherfehler) ... This plugin does not support propagateSizeHints()
+ok
+test_zoom_tasten (test_oberflaeche.Oberflaechentests.test_zoom_tasten) ... This plugin does not support propagateSizeHints()
+ok
+test_zugaengliche_elemente (test_oberflaeche.Oberflaechentests.test_zugaengliche_elemente) ... This plugin does not support propagateSizeHints()
+ok
+test_zustandsfehler_ansage (test_oberflaeche.Oberflaechentests.test_zustandsfehler_ansage) ... This plugin does not support propagateSizeHints()
+ok
+test_ansage_sofort (test_sprache.Sprachtests.test_ansage_sofort) ... ok
+test_ansage_warteschlange (test_sprache.Sprachtests.test_ansage_warteschlange) ... ok
+test_aufnahme_mit_attrappe (test_sprache.Sprachtests.test_aufnahme_mit_attrappe) ... ok
+test_aufnahmedauer_nur_beim_spielen (test_sprache.Sprachtests.test_aufnahmedauer_nur_beim_spielen) ... ok
+test_aufnahmefehler_rueckfall (test_sprache.Sprachtests.test_aufnahmefehler_rueckfall) ... ok
+test_bereit_erfolgreich (test_sprache.Sprachtests.test_bereit_erfolgreich) ... ok
+test_beschaeftigt (test_sprache.Sprachtests.test_beschaeftigt) ... ok
+test_fertig_signal (test_sprache.Sprachtests.test_fertig_signal) ... ok
+test_keine_engine (test_sprache.Sprachtests.test_keine_engine) ... ok
+test_leere_ansage (test_sprache.Sprachtests.test_leere_ansage) ... ok
+test_lesen_ohne_aufnahme (test_sprache.Sprachtests.test_lesen_ohne_aufnahme) ... ok
+test_multimediafehler_rueckfall (test_sprache.Sprachtests.test_multimediafehler_rueckfall) ... ok
+test_sprachfehler (test_sprache.Sprachtests.test_sprachfehler) ... ok
+test_stoppen_alle_quellen (test_sprache.Sprachtests.test_stoppen_alle_quellen) ... ok
+test_stumm_bereit (test_sprache.Sprachtests.test_stumm_bereit) ... ok
+test_gesehen_startet_keine_gui (test_start_und_stil.Starttests.test_gesehen_startet_keine_gui) ... ok
+test_start_verdrahtung (test_start_und_stil.Starttests.test_start_verdrahtung) ... ok
+test_vollstaendiger_start_im_offscreen_prozess (test_start_und_stil.Starttests.test_vollstaendiger_start_im_offscreen_prozess) ... ok
+test_fokus_sichtbar_definiert (test_start_und_stil.Stiltests.test_fokus_sichtbar_definiert) ... ok
+test_kontrast_alle_textpaare (test_start_und_stil.Stiltests.test_kontrast_alle_textpaare) ... ok
+test_stile_extern (test_start_und_stil.Stiltests.test_stile_extern) ... ok
+
+----------------------------------------------------------------------
+Ran 133 tests in 1.517s
+
+OK

@@ -1,0 +1,69 @@
+{
+  "__main__.py": {
+    "zeilen": 26,
+    "besucht": 26,
+    "prozent": 100.0,
+    "fehlend": []
+  },
+  "aufnahme.py": {
+    "zeilen": 29,
+    "besucht": 27,
+    "prozent": 93.1,
+    "fehlend": [
+      27,
+      28
+    ]
+  },
+  "dateien.py": {
+    "zeilen": 137,
+    "besucht": 128,
+    "prozent": 93.4,
+    "fehlend": [
+      47,
+      48,
+      49,
+      67,
+      68,
+      69,
+      117,
+      118,
+      141
+    ]
+  },
+  "logik.py": {
+    "zeilen": 24,
+    "besucht": 23,
+    "prozent": 95.8,
+    "fehlend": [
+      8
+    ]
+  },
+  "oberflaeche.py": {
+    "zeilen": 216,
+    "besucht": 210,
+    "prozent": 97.2,
+    "fehlend": [
+      38,
+      140,
+      141,
+      177,
+      182,
+      246
+    ]
+  },
+  "sprache.py": {
+    "zeilen": 75,
+    "besucht": 75,
+    "prozent": 100.0,
+    "fehlend": []
+  },
+  "texte.py": {
+    "zeilen": 74,
+    "besucht": 72,
+    "prozent": 97.3,
+    "fehlend": [
+      48,
+      61
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.testlauf/
+.test-ergebnis.log
+laufzeit/

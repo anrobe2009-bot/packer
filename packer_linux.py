@@ -425,12 +425,15 @@ Fuer Zusatzpakete: Internetzugang und das Paket python3-venv
 (sudo apt install python3-venv). Fuer das Installationsfenster: zenity
 (sudo apt install zenity); ohne zenity laeuft der Installer als Text.
 
-1. Archiv entpacken:
-   tar -xzf @@ARCHIV_KLAR@@
+1. Heruntergeladene Datei entpacken:
+   ZIP von der Webseite:  unzip @@ZIP_KLAR@@
+                          (oder im Dateimanager "Hier entpacken")
+   tar.gz:                tar -xzf @@ARCHIV_KLAR@@
 2. In den entstandenen Ordner wechseln:
    cd @@ORDNER_KLAR@@
 3. Installer starten:
    ./installieren.sh
+   (Ist die Datei nicht ausfuehrbar: bash installieren.sh)
    Es erscheint ein Fenster: Willkommen, Haftungsausschluss (muss
    ausdruecklich bestaetigt werden), Frage ob installiert werden soll,
    Fortschritt, Fertig-Meldung. Ohne Bestaetigung des Haftungsausschlusses
@@ -438,7 +441,10 @@ Fuer Zusatzpakete: Internetzugang und das Paket python3-venv
    Als Text im Terminal: ./installieren.sh --text
 
 Installiert wird nach ~/.local/share/@@NAME_KLAR@@ und, wenn Sie es
-bejahen, mit Eintrag im Anwendungsmenue.
+bejahen, mit Eintrag im Anwendungsmenue und einer Verknuepfung auf dem
+Schreibtisch. Das Programm wird nur in Ihrem Benutzerordner eingerichtet
+und veraendert keine Systemdateien. Die Nutzung erfolgt auf eigene Gefahr,
+ohne Gewaehrleistung.
 
 Starten:        ~/.local/share/@@NAME_KLAR@@/start.sh
 Deinstallieren: ~/.local/share/@@NAME_KLAR@@/deinstallieren.sh
@@ -622,7 +628,7 @@ def _zip_schreiben(stage, ordner, ziel_zip):
                     zf.writestr(zi, f.read())
 
 
-def _abhaengigkeiten(paare, stage, log):
+def _abhaengigkeiten(paare, stage, log, zusatz=None):
     """Sorgt dafuer, dass die Python-Pakete des Programms mitinstalliert werden.
 
     Liegt eine requirements.txt im Projekt, gilt sie. Sonst werden die
@@ -668,9 +674,10 @@ def _abhaengigkeiten(paare, stage, log):
     req =os.path.join(stage, "app", "requirements.txt")
     if any(rel == "requirements.txt" for _, rel in paare):
         log("requirements.txt des Projekts wird verwendet.")
+        vorhanden = open(req, encoding="utf-8", errors="replace").read().lower().replace("_", "-")
         fehlend = sorted(v for k, v in benoetigt.items()
-                         if v.lower().replace("_", "-") not in
-                         open(req, encoding="utf-8", errors="replace").read().lower().replace("_", "-"))
+                         if v.lower().replace("_", "-") not in vorhanden
+                         and k.lower().replace("_", "-") not in vorhanden)
         if fehlend:
             log("Hinweis: In requirements.txt fehlen vermutlich: %s." % ", ".join(fehlend))
             LOG.warning("requirements.txt unvollstaendig: %s", fehlend)
@@ -684,6 +691,14 @@ def _abhaengigkeiten(paare, stage, log):
         log("requirements.txt aus den Importen erzeugt: %s." % ", ".join(sorted(set(benoetigt.values()))))
     else:
         log("Keine Zusatzpakete noetig.")
+    if zusatz:
+        # Ergaenzung nur im Paket (nie im Projekt): geprueft vom Entwickler,
+        # nur Pakete mit sicher bekanntem PyPI-Namen.
+        with io.open(zusatz, encoding="utf-8") as f:
+            z = f.read().rstrip() + "\n"
+        with io.open(req, "a", encoding="utf-8", newline="\n") as f:
+            f.write("\n# Vom Packer ergaenzt (Datei %s):\n%s" % (os.path.basename(zusatz), z))
+        log("requirements.txt ergaenzt aus %s." % os.path.basename(zusatz))
     return tk
 
 
@@ -691,7 +706,8 @@ def bauen(quellen, ausgabe, name=None, einstieg=None, version="1.0",
           logo=None, kurz=None, neutralisieren=False, webseite=None,
           vorstellung=None, log=print, ziel_art="beide", webname=None,
           beschreibung=None, stimme=None, vorstellung_text=None,
-          vorstellung_freigeben=False, paketjson=None):
+          vorstellung_freigeben=False, paketjson=None, requirements_zusatz=None,
+          ersetzen=False):
     """Baut das Paket.
 
     ziel_art: "mich" (Installation fuer den Entwickler), "webseite" (ZIP im
@@ -725,7 +741,18 @@ def bauen(quellen, ausgabe, name=None, einstieg=None, version="1.0",
     web_ordner = None
     if ziel_art in ("webseite", "beide"):
         web_ordner = os.path.join(os.path.abspath(webseite or WEBSEITEN_ORDNER), netzname)
-        if os.path.exists(web_ordner):
+        if os.path.exists(web_ordner) and ersetzen:
+            # Nur ein Ordner, den dieser Packer selbst angelegt hat (Linux-Paket),
+            # darf in seinen drei Dateien erneuert werden; nichts wird geloescht.
+            try:
+                with io.open(os.path.join(web_ordner, "paket.json"), encoding="utf-8") as f:
+                    eigener = json.load(f).get("plattform") == "Linux"
+            except (OSError, ValueError):
+                eigener = False
+            if not eigener:
+                raise Abbruch("%s stammt nicht von diesem Packer (kein Linux-Paket); "
+                              "er wird nicht ersetzt." % web_ordner)
+        elif os.path.exists(web_ordner):
             raise Abbruch("Der Ordner %s gibt es schon. Vorhandene Pakete werden nie ueberschrieben; "
                           "waehlen Sie einen anderen Webseiten-Ordner oder Namen." % web_ordner)
 
@@ -742,7 +769,7 @@ def bauen(quellen, ausgabe, name=None, einstieg=None, version="1.0",
     archiv = ordner + ".tar.gz"
     werte = {"NAME": kurzname, "ANZEIGE": anzeige, "EINSTIEG": einstieg,
              "ICON": icon, "VERSION": version, "ARCHIV": archiv,
-             "ORDNER": ordner}
+             "ORDNER": ordner, "ZIP": netzname + ".zip"}
 
     work = tempfile.mkdtemp(prefix="packer_linux_")
     if ziel_art == "mich":
@@ -763,7 +790,7 @@ def bauen(quellen, ausgabe, name=None, einstieg=None, version="1.0",
                 shutil.copymode(p, z)
             else:
                 shutil.copy2(p, z)
-        tk = _abhaengigkeiten(paare, stage, log)
+        tk = _abhaengigkeiten(paare, stage, log, requirements_zusatz)
         werte["TKINTER"] = "1" if tk else "0"
         for fn, vorlage, mode in (("installieren.sh", INSTALLER, 0o755),
                                   ("start.sh", START, 0o755),
@@ -846,8 +873,10 @@ def webseite_ablegen(ordner, netzname, anzeige, version, kurz, beschreibung, zip
         ORDNER/paket.json
     Es wird nichts hochgeladen. Der Vorstellungstext wird immer als Entwurf neben
     das Archiv geschrieben (nie in den Webseiten-Ordner)."""
-    os.makedirs(os.path.join(ordner, "paket"))
-    shutil.copy2(zip_pfad, os.path.join(ordner, "paket", netzname + ".zip"))
+    os.makedirs(os.path.join(ordner, "paket"), exist_ok=True)
+    ziel_zip = os.path.join(ordner, "paket", netzname + ".zip")
+    shutil.copy2(zip_pfad, ziel_zip + ".teil")
+    os.replace(ziel_zip + ".teil", ziel_zip)
     kurztext = kurz or "Werkzeug der %s Community" % MARKE
     langtext = beschreibung or kurztext
     meta = {"titel": "%s %s" % (MARKE, anzeige), "marke": MARKE, "autor": AUTOR,
@@ -950,6 +979,9 @@ def main(argv=None):
                                        "(Vorgabe: %s)" % WEBSEITEN_ORDNER)
     ap.add_argument("--vorstellung", help="fertige MP3 fuer die Webseite")
     ap.add_argument("--vorstellung-text", help="freigegebener Text (Datei), wird mit Edge TTS gesprochen")
+    ap.add_argument("--requirements-zusatz", help="Datei mit zusaetzlichen Paketen, wird nur im Paket an requirements.txt angehaengt")
+    ap.add_argument("--ersetzen", action="store_true",
+                    help="ein vom Packer angelegtes Linux-Paket im Webseiten-Ordner in seinen Dateien erneuern (nichts wird geloescht)")
     ap.add_argument("--vorstellung-freigeben", action="store_true",
                     help="den erzeugten Entwurfstext als freigegeben behandeln und sprechen")
     a = ap.parse_args(argv)
@@ -970,7 +1002,8 @@ def main(argv=None):
         bauen(a.quellen, a.ausgabe, a.name, a.einstieg, a.version, a.logo,
               a.kurz, neutral, a.webseite, a.vorstellung, ziel_art=ziel, webname=a.webname,
               beschreibung=a.beschreibung, vorstellung_text=a.vorstellung_text,
-              vorstellung_freigeben=a.vorstellung_freigeben, paketjson=a.paketjson)
+              vorstellung_freigeben=a.vorstellung_freigeben, paketjson=a.paketjson,
+              requirements_zusatz=a.requirements_zusatz, ersetzen=a.ersetzen)
         return 0
     except Abbruch as e:
         LOG.error("Abbruch: %s", e)

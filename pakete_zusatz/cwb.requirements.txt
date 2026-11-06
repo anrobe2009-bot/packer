@@ -1,0 +1,5 @@
+# Diktat (core/diktat.py): Aufnahme und Spracherkennung.
+# Namen auf PyPI geprueft (pip index versions), 04.11.2026.
+faster-whisper
+sounddevice
+numpy

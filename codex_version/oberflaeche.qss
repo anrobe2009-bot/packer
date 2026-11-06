@@ -1,0 +1,32 @@
+QWidget {
+    background-color: #142132;
+    color: #f3f6fb;
+}
+QScrollArea, QPlainTextEdit {
+    background-color: #1c3047;
+    color: #f3f6fb;
+    border: 0.1em solid #afc4da;
+}
+QLabel { padding: 0.25em; }
+QLabel#titel { color: #77f2da; font-weight: bold; }
+QPushButton {
+    background-color: #254969;
+    color: #ffffff;
+    border: 0.12em solid #afc4da;
+    border-radius: 0.3em;
+    padding: 0.45em;
+}
+QPushButton:hover, QPushButton:pressed {
+    background-color: #356083;
+    color: #ffffff;
+}
+QPushButton:focus, QCheckBox:focus, QPlainTextEdit:focus {
+    border: 0.2em solid #ffdf75;
+}
+QCheckBox { padding: 0.45em; }
+QCheckBox::indicator {
+    width: 1em;
+    height: 1em;
+}
+QScrollBar { background-color: #1c3047; }
+QScrollBar::handle { background-color: #afc4da; min-height: 1em; min-width: 1em; }

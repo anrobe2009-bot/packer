@@ -84,7 +84,7 @@ def entwurf(anzeige, version, beschreibung):
     teile = ["Willkommen bei %s, einem Werkzeug der %s Community." % (anzeige, MARKE)]
     if beschreibung:
         teile.append(beschreibung if beschreibung.endswith((".", "!", "?")) else beschreibung + ".")
-    teile.append("%s ist kostenlos, der Quellcode liegt offen. Auf dieser Seite können Sie das "
+    teile.append("%s ist kostenlos. Auf dieser Seite können Sie das "
                  "Programm in Fassung %s für Linux herunterladen." % (anzeige, version))
     teile.append("So richten Sie es ein: Entpacken Sie die heruntergeladene ZIP-Datei und starten Sie "
                  "darin die Datei installieren Punkt S H. Es öffnet sich ein Fenster, das Sie Schritt "

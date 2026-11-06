@@ -57,6 +57,7 @@ ZUSATZ_DIRS = {
     ".cwb_sicherung", ".cwb", "berichte", "wissen", ".claude", ".cache",
     ".config", ".local", ".ssh", ".gnupg", ".tox", ".ruff_cache",
     ".ipynb_checkpoints", "htmlcov", ".eggs", "__pypackages__", ".history",
+    "pakete_zusatz",   # Angaben des Packers je Programm (Texte, Zusatzpakete)
 }
 # Dateien, die nur der Entwicklung dienen (Vergleich klein).
 ZUSATZ_NAMEN = {"claude.md", "nohup.out", ".ds_store", ".python-version"}
