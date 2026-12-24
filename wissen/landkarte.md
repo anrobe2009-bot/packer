@@ -1,6 +1,6 @@
 # Landkarte von packer
 
-Automatisch erzeugt am 06.11.2026 12:59.
+Automatisch erzeugt am 24.12.2026 14:09.
 
 | Datei | Zeilen | Zweck |
 |---|---|---|
@@ -9,9 +9,9 @@ Automatisch erzeugt am 06.11.2026 12:59.
 | .cwb_sicherung/abschnitt1_linux_2026-11-04/packer.py | 4102 |  |
 | packer_pakete.py | 1393 |  |
 | packer_linux.py | 1019 |  |
-| .cwb_sicherung/abschnitt3_punkt5/packer_linux.py | 986 |  |
-| .cwb_sicherung/abschnitt4_punkt1/packer_linux.py | 986 |  |
 | .cwb_sicherung/abschnitt4_punkt4/packer_linux.py | 986 |  |
+| .cwb_sicherung/abschnitt4_punkt1/packer_linux.py | 986 |  |
+| .cwb_sicherung/abschnitt3_punkt5/packer_linux.py | 986 |  |
 | .cwb_sicherung/abschnitt3_punkt3/packer_linux.py | 962 |  |
 | .cwb_sicherung/abschnitt3_punkt2/packer_linux.py | 679 |  |
 | .cwb_sicherung/abschnitt3_punkt4/packer_linux.py | 679 |  |
@@ -23,11 +23,11 @@ Automatisch erzeugt am 06.11.2026 12:59.
 | packer_python.py | 373 |  |
 | codex_version/oberflaeche.py | 284 | Tastaturbedienbare Qt-Oberfläche; Geschäftslogik bleibt im Ablauf. |
 | packer_blank.py | 277 |  |
-| .cwb_sicherung/abschnitt3_punkt5/packer_blank.py | 276 |  |
 | .cwb_sicherung/abschnitt4_punkt1/packer_blank.py | 276 |  |
+| .cwb_sicherung/abschnitt3_punkt5/packer_blank.py | 276 |  |
 | .cwb_sicherung/abschnitt3_punkt2/packer_blank.py | 229 |  |
-| .cwb_sicherung/abschnitt3_punkt4/packer_blank.py | 229 |  |
 | .cwb_sicherung/abschnitt3_punkt3/packer_blank.py | 229 |  |
+| .cwb_sicherung/abschnitt3_punkt4/packer_blank.py | 229 |  |
 | .cwb_sicherung/abschnitt3_punkt1/packer_blank.py | 229 |  |
 | codex_version/dateien.py | 201 | Lokale Textquellen und atomarer Zustand innerhalb der Zweitfassung. |
 | werkzeug/probe_exe_messen.py | 167 |  |
