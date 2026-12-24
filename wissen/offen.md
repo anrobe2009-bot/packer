@@ -18,3 +18,4 @@
 - 2026-11-04 Robert muss die Texte für CWB und Packer freigeben oder ändern. Erst danach darf das Sprechen mit Edge TTS laufen (`--vorstellung-freigeben` oder `--vorstellung-text`).
 - 2026-11-04 Robert muss die beiden Audios anhören und freigeben (zu lang?). Außerdem offen: ob der Code-Index im CWB-Paket optional werden soll (Umgebung belegt 7,3 GB wegen torch), ob der Menüeintrag den Aufpasser starten soll, und die überholten Ordner in `pakete_neu/` (`cwb`, `memory_hub`, `packer`, `memory_hub_2`) wegräumen.
 - 2026-11-06 Roberts Entscheidung steht aus, ob diese Ergänzungen und Deutungen so bleiben; der Diff von `codex_version/` samt Tests wurde in diesem Auftrag nicht geprüft.
+- 2026-12-24 VM-Helfer („CWB-Helfer“) hängt weiterhin und wurde nicht neu gestartet: VM-Bildschirm schwarz, der Weckbefehl (Umschalttaste) wurde durch Benutzer oder App abgebrochen, 3 Befehle warten in der Warteschlange.

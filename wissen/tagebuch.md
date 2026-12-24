@@ -38,3 +38,4 @@
 - 2026-11-06 Auftrag 2174: bearbeitet von Codex (nicht geprüft)
 - 2026-11-06 Neutrales Pflichtenheft „Honigtopfen“ nach `pflichtenheft_neutral/PFLICHTENHEFT.md` geschrieben (1045 Zeilen, 11 Abschnitte, 96 Abnahmekriterien); Namenssuche ohne Treffer, sonst nichts geändert, kein Commit. Über das Original hinaus entschieden: Manifest mit Prüfsummen, Installationsregister, Prüfung der KI-Eingabe auf Geheimnisse, Haftungsdialog entfällt bei der Selbstinstallation „für mich“, Punkt 10 als Starter für Honigtopfen selbst plus Verknüpfung des gebauten Programms.
 - 2026-11-06 [OFFEN] Roberts Entscheidung steht aus, ob diese Ergänzungen und Deutungen so bleiben; der Diff von `codex_version/` samt Tests wurde in diesem Auftrag nicht geprüft.
+- 2026-12-24 [OFFEN] VM-Helfer („CWB-Helfer“) hängt weiterhin und wurde nicht neu gestartet: VM-Bildschirm schwarz, der Weckbefehl (Umschalttaste) wurde durch Benutzer oder App abgebrochen, 3 Befehle warten in der Warteschlange.
